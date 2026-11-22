@@ -1,555 +1,979 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { siteConfig } from "@/config/site";
-import {
-  ArrowRight,
-  Code2,
-  TrendingUp,
-  Zap,
-  CheckCircle2,
-  Sparkles,
-  Smartphone,
-  Globe,
-  Terminal,
-  Activity,
-  Layers,
-  Copy,
-  Check,
-  Search,
-  ShieldCheck,
-  Cpu,
-} from "lucide-react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 
-export function Hero() {
-  const [activeTab, setActiveTab] = useState<"web" | "mobile" | "seo" | "code">("web");
-  const [copied, setCopied] = useState(false);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [cardTilt, setCardTilt] = useState({ rx: 0, ry: 0 });
-  const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+// =========================================================================
+// PROJECTS ARRAY: [photoUrl, name, clientLine]
+// =========================================================================
+const PROJECTS: [string, string, string][] = [
+  [
+    "https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1200&auto=format&fit=crop",
+    "SUN CHASER",
+    "Editorial Identity for Solstice Press",
+  ],
+  [
+    "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=1200&auto=format&fit=crop",
+    "NEO ARC",
+    "Spatial Installation & Wayfinding",
+  ],
+  [
+    "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop",
+    "LIQUID MORPH",
+    "Motion Identity for Tokyo Sound",
+  ],
+  [
+    "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=1200&auto=format&fit=crop",
+    "RAW CERAMICS",
+    "Packaging System & Object Archive",
+  ],
+  [
+    "https://images.unsplash.com/photo-1541701494587-cb58502866ab?q=80&w=1200&auto=format&fit=crop",
+    "CHROMA SHIFT",
+    "Brand Direction for Prism Labs",
+  ],
+  [
+    "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=1200&auto=format&fit=crop",
+    "PAPERWEIGHT",
+    "Monograph Design & Hardcover Edition",
+  ],
+  [
+    "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1200&auto=format&fit=crop",
+    "KINETIC FORM",
+    "Exhibition Scenography 2026",
+  ],
+  [
+    "https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=1200&auto=format&fit=crop",
+    "AURA MESH",
+    "Digital Platform for Musea Foundation",
+  ],
+  [
+    "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format&fit=crop",
+    "CIRCUIT GARDEN",
+    "Generative Audio Hardware Identity",
+  ],
+  [
+    "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1200&auto=format&fit=crop",
+    "MONO SPECTRUM",
+    "Type Foundry Launch & Specimen",
+  ],
+  [
+    "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=1200&auto=format&fit=crop",
+    "ALPINE HORIZON",
+    "Environmental Branding for Valais",
+  ],
+  [
+    "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=1200&auto=format&fit=crop",
+    "TERRA INCOGNITA",
+    "Publication & Experimental Mapping",
+  ],
+];
 
-  // Dynamic particle canvas effect (Scrolltide & Thinking Gods style)
+// =========================================================================
+// WEB AUDIO SYNTHESIS ENGINE (Pure synthesized sounds - 0 external audio files)
+// =========================================================================
+class KikoAudioEngine {
+  private ctx: AudioContext | null = null;
+  private enabled: boolean = false;
+  private lastStepTime: number = 0;
+  private hoverPitches: number[] = [330, 660, 825, 1040];
+  private hoverIndex: number = 0;
+  private stepPitches: number[] = [73, 86, 103, 140, 188, 240];
+  private stepIndex: number = 0;
+
+  constructor() {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("kiko_sound_enabled");
+      this.enabled = saved === "true";
+    }
+  }
+
+  public init() {
+    if (!this.ctx && typeof window !== "undefined") {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  }
+
+  public setEnabled(val: boolean) {
+    this.enabled = val;
+    if (typeof window !== "undefined") {
+      localStorage.setItem("kiko_sound_enabled", String(val));
+    }
+    if (val) this.init();
+  }
+
+  public isEnabled(): boolean {
+    return this.enabled;
+  }
+
+  // Hover: 45ms glassy sine blip with a quiet triangle octave, picked from 4 pitches (330, 660, 825, 1040 Hz)
+  public playHover() {
+    if (!this.enabled || !this.ctx) return;
+    try {
+      const now = this.ctx.currentTime;
+      const pitch = this.hoverPitches[this.hoverIndex % this.hoverPitches.length];
+      this.hoverIndex++;
+
+      const osc1 = this.ctx.createOscillator();
+      const gain1 = this.ctx.createGain();
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(pitch, now);
+      gain1.gain.setValueAtTime(0.12, now);
+      gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+      const osc2 = this.ctx.createOscillator();
+      const gain2 = this.ctx.createGain();
+      osc2.type = "triangle";
+      osc2.frequency.setValueAtTime(pitch * 2, now);
+      gain2.gain.setValueAtTime(0.035, now);
+      gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+      osc1.connect(gain1);
+      gain1.connect(this.ctx.destination);
+      osc2.connect(gain2);
+      gain2.connect(this.ctx.destination);
+
+      osc1.start(now);
+      osc1.stop(now + 0.045);
+      osc2.start(now);
+      osc2.stop(now + 0.045);
+    } catch {
+      // Audio context safety
+    }
+  }
+
+  // Step: soft thump gliding down to one of 6 rising pitches (73, 86, 103, 140, 188, 240 Hz) + tiny noise click. Throttled to 45ms.
+  public playStep() {
+    if (!this.enabled || !this.ctx) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastStepTime < 45) return;
+    this.lastStepTime = nowMs;
+
+    try {
+      const now = this.ctx.currentTime;
+      const baseFreq = this.stepPitches[this.stepIndex % this.stepPitches.length];
+      this.stepIndex++;
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(baseFreq * 1.45, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.72, now + 0.075);
+
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.075);
+
+      // Noise click
+      this.playNoiseClick(now, 0.008, 0.04);
+    } catch {
+      // Audio context safety
+    }
+  }
+
+  // Click: low thump (150 -> 52 Hz) with a noise transient
+  public playClick() {
+    if (!this.enabled || !this.ctx) return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.09);
+
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+
+      this.playNoiseClick(now, 0.015, 0.08);
+    } catch {
+      // Audio context safety
+    }
+  }
+
+  // Curtain: 0.75s band-passed noise whoosh that sweeps up then down
+  public playCurtain() {
+    if (!this.enabled || !this.ctx) return;
+    try {
+      const now = this.ctx.currentTime;
+      const duration = 0.75;
+      const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 3.2;
+      filter.frequency.setValueAtTime(240, now);
+      filter.frequency.exponentialRampToValueAtTime(1850, now + duration * 0.45);
+      filter.frequency.exponentialRampToValueAtTime(220, now + duration);
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.01, now);
+      gain.gain.linearRampToValueAtTime(0.2, now + duration * 0.4);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      noise.start(now);
+      noise.stop(now + duration);
+    } catch {
+      // Audio context safety
+    }
+  }
+
+  // Scramble: eight 8ms square-wave ticks at random high pitches
+  public playScramble() {
+    if (!this.enabled || !this.ctx) return;
+    try {
+      const now = this.ctx.currentTime;
+      for (let i = 0; i < 8; i++) {
+        const tickTime = now + i * 0.02;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "square";
+        const randomPitch = 1200 + Math.random() * 2100;
+        osc.frequency.setValueAtTime(randomPitch, tickTime);
+
+        gain.gain.setValueAtTime(0.03, tickTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, tickTime + 0.008);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(tickTime);
+        osc.stop(tickTime + 0.008);
+      }
+    } catch {
+      // Audio context safety
+    }
+  }
+
+  private playNoiseClick(startTime: number, duration: number, volume: number) {
+    if (!this.ctx) return;
+    try {
+      const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(volume, startTime);
+      gain.gain.linearRampToValueAtTime(0.0001, startTime + duration);
+
+      noise.connect(gain);
+      gain.connect(this.ctx.destination);
+      noise.start(startTime);
+      noise.stop(startTime + duration);
+    } catch {
+      // Audio context safety
+    }
+  }
+}
+
+const audio = new KikoAudioEngine();
+
+// =========================================================================
+// TEXT SCRAMBLE UTILITY (0.45s settlement from left to right)
+// =========================================================================
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*+-_=/?";
+
+function useScramble(targetText: string, duration = 450, shouldTrigger = true) {
+  const [displayText, setDisplayText] = useState(targetText);
+
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!shouldTrigger) {
+      setDisplayText(targetText);
+      return;
+    }
+
+    let frameId: number;
+    const startTime = performance.now();
+    const len = targetText.length;
+
+    const animate = (currentTime: number) => {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const settledCount = Math.floor(progress * len);
+
+      let result = "";
+      for (let i = 0; i < len; i++) {
+        if (targetText[i] === " ") {
+          result += " ";
+        } else if (i < settledCount) {
+          result += targetText[i];
+        } else if (i <= settledCount + 3) {
+          result += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        } else {
+          result += " ";
+        }
+      }
+
+      setDisplayText(result);
+
+      if (progress < 1) {
+        frameId = requestAnimationFrame(animate);
+      } else {
+        setDisplayText(targetText);
+      }
+    };
+
+    frameId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frameId);
+  }, [targetText, duration, shouldTrigger]);
+
+  return displayText;
+}
+
+// =========================================================================
+// MAIN HANG TIME HERO COMPONENT
+// =========================================================================
+export function Hero() {
+  // Intro states: "loading" | "curtain" | "active"
+  const [introState, setIntroState] = useState<"loading" | "curtain" | "active">("loading");
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [soundActive, setSoundActive] = useState(false);
+  const [curtainLifting, setCurtainLifting] = useState(false);
+
+  // Strip metrics and interactive position
+  const [stripOffset, setStripOffset] = useState(0);
+  const [hoveredTileIndex, setHoveredTileIndex] = useState<number | null>(null);
+  const [hoveredPos, setHoveredPos] = useState({ top: 0, left: 0, width: 0, height: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [isOverStrip, setIsOverStrip] = useState(false);
+  const [mousePos, setMousePos] = useState({ x: -100, y: -100 });
+  const [windowDims, setWindowDims] = useState({ width: 1440, height: 900, isMobile: false });
+
+  // Refs for high-frequency animation loop
+  const offsetRef = useRef(0);
+  const momentumRef = useRef(0);
+  const lastPointerXRef = useRef(0);
+  const lastPointerTimeRef = useRef(0);
+  const isDraggingRef = useRef(false);
+  const mouseCoordsRef = useRef({ x: -100, y: -100 });
+  const lastStartIndexRef = useRef(0);
+  const hoveredTileRef = useRef<number | null>(null);
+  const prefersReducedMotionRef = useRef(false);
+
+  // Sync soundActive with audio engine
+  useEffect(() => {
+    setSoundActive(audio.isEnabled());
+  }, []);
+
+  // Update window dimensions
+  useEffect(() => {
+    const updateSize = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      setWindowDims({ width: w, height: h, isMobile: w <= 760 });
+    };
+    updateSize();
+    window.addEventListener("resize", updateSize);
+    return () => window.removeEventListener("resize", updateSize);
+  }, []);
+
+  // Check ?embed parameter and prefers-reduced-motion
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("embed")) {
+        setIntroState("active");
+      }
+      prefersReducedMotionRef.current = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+    }
+  }, []);
+
+  // Expose window.slider = { next, prev, intro }
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      (window as unknown as { slider: unknown }).slider = {
+        next: () => {
+          const w = getTileWidth(windowDims.width, windowDims.isMobile);
+          momentumRef.current += w * 0.45;
+          audio.playStep();
+        },
+        prev: () => {
+          const w = getTileWidth(windowDims.width, windowDims.isMobile);
+          momentumRef.current -= w * 0.45;
+          audio.playStep();
+        },
+        intro: () => {
+          setIntroState("loading");
+          setLoadProgress(0);
+          setCurtainLifting(false);
+        },
+      };
+    }
+  }, [windowDims]);
+
+  // Intro Counter increment (000 -> 100)
+  useEffect(() => {
+    if (introState !== "loading") return;
+
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += 2;
+      if (progress >= 100) {
+        progress = 100;
+        clearInterval(interval);
+      }
+      setLoadProgress(progress);
+    }, 28);
+
+    return () => clearInterval(interval);
+  }, [introState]);
+
+  // Handle enter buttons
+  const handleEnter = (withSound: boolean) => {
+    audio.setEnabled(withSound);
+    setSoundActive(withSound);
+    audio.init();
+    audio.playClick();
+    audio.playCurtain();
+
+    setIntroState("curtain");
+    setTimeout(() => {
+      setCurtainLifting(true);
+      setTimeout(() => {
+        setIntroState("active");
+        audio.playScramble();
+      }, 750);
+    }, 600);
+  };
+
+  // Toggle sound from footer
+  const toggleSound = () => {
+    const nextVal = !soundActive;
+    audio.setEnabled(nextVal);
+    setSoundActive(nextVal);
+    if (nextVal) {
+      audio.init();
+      audio.playClick();
+    }
+  };
+
+  // Tile width helper
+  const getTileWidth = (winW: number, isMobile: boolean) => {
+    if (isMobile) return winW * 0.62;
+    return Math.min(Math.max(220, winW * 0.288), 560);
+  };
+
+  // =========================================================================
+  // ANIMATION & HOVER EVALUATION LOOP (Calculates hover every single frame)
+  // =========================================================================
+  useEffect(() => {
+    if (introState !== "active") return;
 
     let animationFrameId: number;
-    let width = (canvas.width = canvas.offsetWidth);
-    let height = (canvas.height = canvas.offsetHeight);
+    let lastTime = performance.now();
 
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = canvas.offsetWidth;
-      height = canvas.height = canvas.offsetHeight;
-    };
-    window.addEventListener("resize", handleResize);
+    const loop = (currentTime: number) => {
+      const dt = Math.min((currentTime - lastTime) / 1000, 0.1);
+      lastTime = currentTime;
 
-    // Particle nodes
-    const particleCount = 28;
-    const particles = Array.from({ length: particleCount }).map(() => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
-      radius: Math.random() * 1.5 + 0.8,
-      alpha: Math.random() * 0.4 + 0.2,
-    }));
+      const tileWidth = getTileWidth(windowDims.width, windowDims.isMobile);
+      const isHovered = hoveredTileRef.current !== null;
 
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
+      // Drift behavior: 34px/s standard; over a tile it slows to a crawl (~4px/s)
+      const baseDrift = prefersReducedMotionRef.current
+        ? 0
+        : isHovered
+        ? 4
+        : 34;
 
-      // Draw faint connections
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
+      if (!isDraggingRef.current) {
+        offsetRef.current += (baseDrift + momentumRef.current) * dt;
+        momentumRef.current *= 0.94; // friction
+      }
 
-          if (dist < 110) {
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = `rgba(99, 102, 241, ${0.12 * (1 - dist / 110)})`;
-            ctx.lineWidth = 0.6;
-            ctx.stroke();
+      const currentOffset = offsetRef.current;
+      setStripOffset(currentOffset);
+
+      // Step detection: whenever startIndex increments or decrements
+      const currentStartIndex = Math.floor(currentOffset / tileWidth);
+      if (currentStartIndex !== lastStartIndexRef.current) {
+        lastStartIndexRef.current = currentStartIndex;
+        audio.playStep();
+      }
+
+      // -------------------------------------------------------------
+      // WORK OUT HOVER FROM POINTER POSITION EVERY FRAME
+      // (The tiles move continuously under a still pointer)
+      // -------------------------------------------------------------
+      const mx = mouseCoordsRef.current.x;
+      const my = mouseCoordsRef.current.y;
+      const subOffset = ((currentOffset % tileWidth) + tileWidth) % tileWidth;
+      const totalTiles = PROJECTS.length; // 12
+      const visibleCount = Math.ceil(windowDims.width / tileWidth) + 3;
+
+      let detectedHoverTile: number | null = null;
+      let detectedPos = { top: 0, left: 0, width: tileWidth, height: 0 };
+      let cursorOverStrip = false;
+
+      if (mx >= 0 && mx <= windowDims.width && my >= 0 && my <= windowDims.height) {
+        for (let slot = 0; slot < visibleCount; slot++) {
+          const tileLeft = slot * tileWidth - subOffset;
+          const tileRight = tileLeft + tileWidth;
+          const tileCenter = tileLeft + tileWidth / 2;
+          const centerRatio = Math.max(0, Math.min(1, tileCenter / windowDims.width));
+
+          // Rising staircase: left edge 40% (or 27%) -> right edge 62% (or 44%)
+          const baseHeight = windowDims.isMobile
+            ? (0.27 + 0.17 * centerRatio) * windowDims.height
+            : (0.4 + 0.22 * centerRatio) * windowDims.height;
+
+          // If this slot was already hovered, add the 6vh drop
+          const rawIndex =
+            (((Math.floor(currentOffset / tileWidth) + slot) % totalTiles) + totalTiles) %
+            totalTiles;
+          const isThisHovered = hoveredTileRef.current === rawIndex;
+          const tileHeight = isThisHovered
+            ? baseHeight + windowDims.height * 0.06
+            : baseHeight;
+
+          if (mx >= tileLeft && mx < tileRight) {
+            cursorOverStrip = my <= tileHeight + 40;
+            if (my >= 0 && my <= tileHeight) {
+              detectedHoverTile = rawIndex;
+              detectedPos = {
+                top: tileHeight,
+                left: tileLeft,
+                width: tileWidth,
+                height: tileHeight,
+              };
+              break;
+            }
           }
         }
       }
 
-      // Draw and update particles
-      particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
+      setIsOverStrip(cursorOverStrip);
 
-        if (p.x < 0) p.x = width;
-        if (p.x > width) p.x = 0;
-        if (p.y < 0) p.y = height;
-        if (p.y > height) p.y = 0;
+      // Trigger hover blip and caption scramble if newly hovered
+      if (detectedHoverTile !== hoveredTileRef.current) {
+        if (detectedHoverTile !== null) {
+          audio.playHover();
+          audio.playScramble();
+        }
+        hoveredTileRef.current = detectedHoverTile;
+        setHoveredTileIndex(detectedHoverTile);
+      }
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(129, 140, 248, ${p.alpha})`;
-        ctx.fill();
-      });
+      if (detectedHoverTile !== null) {
+        setHoveredPos(detectedPos);
+      }
 
-      animationFrameId = requestAnimationFrame(render);
+      animationFrameId = requestAnimationFrame(loop);
     };
 
-    render();
+    animationFrameId = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [introState, windowDims]);
 
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener("resize", handleResize);
+  // Pointer interactions (mouse & touch)
+  const handlePointerDown = (e: React.PointerEvent) => {
+    isDraggingRef.current = true;
+    setIsDragging(true);
+    lastPointerXRef.current = e.clientX;
+    lastPointerTimeRef.current = performance.now();
+    momentumRef.current = 0;
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    mouseCoordsRef.current = { x: e.clientX, y: e.clientY };
+    setMousePos({ x: e.clientX, y: e.clientY });
+
+    if (isDraggingRef.current) {
+      const now = performance.now();
+      const dt = Math.max((now - lastPointerTimeRef.current) / 1000, 0.001);
+      const dx = lastPointerXRef.current - e.clientX;
+      offsetRef.current += dx;
+      momentumRef.current = dx / dt;
+
+      lastPointerXRef.current = e.clientX;
+      lastPointerTimeRef.current = now;
+    }
+  };
+
+  const handlePointerUp = () => {
+    isDraggingRef.current = false;
+    setIsDragging(false);
+  };
+
+  // Wheel / Trackpad scroll interaction
+  const handleWheel = (e: React.WheelEvent) => {
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    momentumRef.current += delta * 0.8;
+  };
+
+  // Arrow keys navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") {
+        const w = getTileWidth(windowDims.width, windowDims.isMobile);
+        momentumRef.current += w * 0.45;
+        audio.playStep();
+      } else if (e.key === "ArrowLeft") {
+        const w = getTileWidth(windowDims.width, windowDims.isMobile);
+        momentumRef.current -= w * 0.45;
+        audio.playStep();
+      }
     };
-  }, []);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [windowDims]);
 
-  // 3D perspective tilt on cursor movement
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    setMousePos({ x, y });
+  // Scramble captions
+  const currentProjectName =
+    hoveredTileIndex !== null ? PROJECTS[hoveredTileIndex][1] : "";
+  const currentClientLine =
+    hoveredTileIndex !== null ? PROJECTS[hoveredTileIndex][2] : "";
 
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    const rx = ((y - centerY) / centerY) * -5; // tilt max 5 deg
-    const ry = ((x - centerX) / centerX) * 5;
-    setCardTilt({ rx, ry });
-  };
+  const scrambledProjectName = useScramble(
+    currentProjectName,
+    450,
+    hoveredTileIndex !== null
+  );
+  const scrambledClientLine = useScramble(
+    currentClientLine,
+    450,
+    hoveredTileIndex !== null
+  );
 
-  const handleMouseLeave = () => {
-    setCardTilt({ rx: 0, ry: 0 });
-  };
+  // Scrambled hero wordmarks
+  const curtainScrambleWordmark = useScramble("KIKO", 500, introState === "curtain");
+  const heroWordmarkScramble = useScramble("KIKO", 600, introState === "active");
 
-  const handleCopyCode = () => {
-    const code = `import { Developer } from "@/portfolio";\n\nconst dev = new Developer({\n  name: "${siteConfig.developer.name}",\n  stack: ["Next.js 14", "React", "TypeScript", "Tailwind"],\n  capabilities: ["Web", "Mobile", "SEO", "Maintenance"],\n  availability: "AVAILABLE_FOR_PROJECTS",\n});\n\nawait dev.buildYourDigitalProduct();`;
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const tileWidth = getTileWidth(windowDims.width, windowDims.isMobile);
+  const subOffset = ((stripOffset % tileWidth) + tileWidth) % tileWidth;
+  const visibleCount = Math.ceil(windowDims.width / tileWidth) + 3;
 
   return (
     <section
-      id="home"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="relative min-h-[94vh] pt-32 pb-20 md:pt-40 md:pb-28 flex items-center overflow-hidden bg-grid-pattern"
+      id="hero-hang-time"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerLeave={() => {
+        handlePointerUp();
+        mouseCoordsRef.current = { x: -100, y: -100 };
+        setMousePos({ x: -100, y: -100 });
+        hoveredTileRef.current = null;
+        setHoveredTileIndex(null);
+      }}
+      onWheel={handleWheel}
+      className="relative w-full h-screen min-h-[680px] bg-[#ecebe4] text-[#0c0c0c] overflow-hidden select-none cursor-none flex flex-col justify-between font-inter"
+      style={{
+        backgroundColor: "var(--kiko-bg, #ecebe4)",
+        color: "var(--kiko-ink, #0c0c0c)",
+      }}
     >
-      {/* Background Animated Particle Canvas */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-80"
-      />
-
-      {/* Dynamic Cursor Spotlight Radial Glow */}
+      {/* =====================================================================
+          CUSTOM INK CURSOR / "DRAG" DISC
+          ===================================================================== */}
       <div
-        className="absolute pointer-events-none transition-opacity duration-300 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full blur-3xl opacity-25"
+        className="fixed pointer-events-none z-50 transition-transform duration-75 ease-out -translate-x-1/2 -translate-y-1/2 flex items-center justify-center font-archivo font-bold uppercase tracking-wider text-[11px]"
         style={{
-          left: mousePos.x || "50%",
-          top: mousePos.y || "40%",
-          background: "radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, rgba(59, 130, 246, 0.15) 30%, transparent 70%)",
+          left: mousePos.x,
+          top: mousePos.y,
+          opacity: mousePos.x > 0 ? 1 : 0,
         }}
-      />
+      >
+        <div
+          className={`rounded-full flex items-center justify-center transition-all duration-200 ${
+            isOverStrip || isDragging
+              ? "w-14 h-14 bg-[#0c0c0c] text-[#ecebe4] shadow-xl scale-100"
+              : "w-3 h-3 bg-[#0c0c0c] text-transparent scale-100"
+          }`}
+        >
+          {isOverStrip || isDragging ? "DRAG" : ""}
+        </div>
+      </div>
 
-      {/* Atmospheric Background Ambient Orbs */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl animate-aurora pointer-events-none" />
-      <div className="absolute top-1/3 right-1/4 -translate-y-1/2 w-[32rem] h-[32rem] bg-violet-600/15 rounded-full blur-3xl animate-aurora pointer-events-none" />
-      <div className="absolute bottom-10 left-1/3 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+      {/* =====================================================================
+          INTRO LOADER & CURVED BLACK CURTAIN
+          ===================================================================== */}
+      {introState !== "active" && (
+        <div className="absolute inset-0 z-40 bg-[#ecebe4] flex flex-col justify-between p-8 sm:p-12">
+          {/* Header in Loader */}
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-[#0c0c0c]">
+            <span>KIKO STUDIO © 2026</span>
+            <span>CREATIVE DIRECTORY</span>
+          </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left Column: Hero Copy & Actions */}
-          <div className="lg:col-span-7 flex flex-col items-start text-left">
-            {/* Availability Indicator & Shimmer Tag */}
-            <div className="flex flex-wrap items-center gap-3 mb-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/50 border border-emerald-500/40 text-emerald-300 text-xs font-medium shadow-sm shadow-emerald-950/40 backdrop-blur-md">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                <span>{siteConfig.developer.availability}</span>
-              </div>
-
-              <div className="relative inline-flex p-[1px] rounded-full overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500 animate-border-shimmer rounded-full" />
-                <div className="relative px-3.5 py-1 rounded-full bg-[#070b14]/90 text-[11px] font-semibold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3 text-cyan-300 animate-pulse" />
-                  <span>FULL-STACK DEVELOPER & DIGITAL SOLUTIONS EXPERT</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Main H1 */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12] mb-6">
-              Building Powerful{" "}
-              <span className="gradient-text-accent">Websites & Mobile Apps</span>{" "}
-              That Grow Your Business
+          {/* Center Wordmark & Italic Serif Subtitle */}
+          <div className="flex flex-col items-center justify-center text-center my-auto">
+            <h1 className="font-archivo text-7xl sm:text-9xl md:text-[14vw] font-black tracking-tighter text-[#0c0c0c] leading-none mb-2">
+              KIKO
             </h1>
+            <span className="font-instrument italic text-3xl sm:text-5xl md:text-6xl text-[#0c0c0c] font-normal tracking-wide -mt-2 sm:-mt-6">
+              Studio
+            </span>
 
-            {/* Description */}
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mb-8">
-              {siteConfig.developer.heroDescription}
-            </p>
-
-            {/* CTA Group */}
-            <div className="flex flex-wrap items-center gap-4 w-full sm:w-auto mb-10">
-              <a
-                href="#contact"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 rounded-xl hover:from-blue-500 hover:to-violet-500 shadow-xl shadow-blue-600/30 hover:shadow-blue-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 border border-white/15"
-              >
-                <span>Let&apos;s Work Together</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
-
-              <a
-                href="#portfolio"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold text-slate-200 bg-surface-100/80 hover:bg-surface-200 rounded-xl border border-white/10 hover:border-white/20 transition-all duration-200 hover:text-white"
-              >
-                <Layers className="w-4 h-4 text-blue-400" />
-                <span>Explore My Work</span>
-              </a>
-            </div>
-
-            {/* Trust highlights under Hero */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full pt-6 border-t border-white/[0.08]">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-300">
-                <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />
-                <span>Modern Clean Code</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-300">
-                <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
-                <span>100% Mobile Responsive</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-300 col-span-2 sm:col-span-1">
-                <CheckCircle2 className="w-4 h-4 text-violet-400 shrink-0" />
-                <span>Technical SEO Ready</span>
-              </div>
+            {/* Counter or Enter Actions */}
+            <div className="mt-12">
+              {loadProgress < 100 ? (
+                <div className="font-archivo font-black text-4xl sm:text-6xl text-[#0c0c0c] tracking-tight">
+                  {String(loadProgress).padStart(3, "0")}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-center gap-4 animate-in fade-in zoom-in-95 duration-300">
+                  <button
+                    onClick={() => handleEnter(true)}
+                    className="px-6 py-3.5 rounded-full bg-[#0c0c0c] text-[#ecebe4] font-archivo font-bold text-xs uppercase tracking-wider hover:bg-[#222] transition-transform active:scale-95 shadow-md"
+                  >
+                    Enter with sound
+                  </button>
+                  <button
+                    onClick={() => handleEnter(false)}
+                    className="px-6 py-3.5 rounded-full bg-transparent border border-[#0c0c0c] text-[#0c0c0c] font-archivo font-bold text-xs uppercase tracking-wider hover:bg-[#0c0c0c]/10 transition-transform active:scale-95"
+                  >
+                    Enter in silence
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Right Column: Animated Interactive Template Showcase */}
-          <div className="lg:col-span-5 relative mt-6 lg:mt-0 flex justify-center perspective-1000">
+          {/* Loader Footer */}
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#0c0c0c]/60">
+            <span>TOKYO / MILAN</span>
+            <span>HANG TIME HERO</span>
+          </div>
+
+          {/* Black Curtain with Curved Edge */}
+          {introState === "curtain" && (
             <div
-              ref={containerRef}
-              style={{
-                transform: `rotateX(${cardTilt.rx}deg) rotateY(${cardTilt.ry}deg)`,
-                transition: "transform 0.15s ease-out",
-              }}
-              className="relative w-full max-w-lg preserve-3d"
+              className={`absolute inset-0 bg-[#0c0c0c] z-50 flex items-center justify-center transition-all duration-700 ease-in-out ${
+                curtainLifting
+                  ? "-translate-y-full rounded-b-[40vw]"
+                  : "translate-y-0 rounded-b-[0vw]"
+              }`}
             >
-              {/* Outer Glow Halo */}
-              <div className="absolute -inset-1.5 bg-gradient-to-r from-blue-500/20 via-indigo-500/20 to-violet-500/20 rounded-3xl blur-xl opacity-80" />
-
-              {/* Main Interactive Showcase Window */}
-              <div className="relative rounded-2xl bg-[#090d16]/95 border border-white/[0.12] shadow-2xl backdrop-blur-xl overflow-hidden">
-                {/* Browser Top Bar & Interactive View Switcher Tabs */}
-                <div className="px-4 py-3 bg-[#0B0F19] border-b border-white/[0.08] flex flex-col gap-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-3 h-3 rounded-full bg-rose-500/80" />
-                      <div className="w-3 h-3 rounded-full bg-amber-500/80" />
-                      <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                    </div>
-                    <div className="flex items-center gap-2 px-3 py-1 bg-surface-200/80 rounded-md border border-white/[0.06] text-[11px] text-slate-400 font-mono">
-                      <span className="text-emerald-400">🔒</span>
-                      <span>https://digital-solutions.dev</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                      <span className="text-[10px] text-slate-400 font-mono">ACTIVE</span>
-                    </div>
-                  </div>
-
-                  {/* Interactive Template Selector (Thinking Gods / Scrolltide Tab Bar) */}
-                  <div className="flex items-center justify-between gap-1 bg-surface-200/50 p-1 rounded-xl border border-white/[0.06] overflow-x-auto text-[11px] font-medium">
-                    <button
-                      onClick={() => setActiveTab("web")}
-                      className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all ${
-                        activeTab === "web"
-                          ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                          : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]"
-                      }`}
-                    >
-                      <Globe className="w-3 h-3" />
-                      <span>Web App</span>
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("mobile")}
-                      className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all ${
-                        activeTab === "mobile"
-                          ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                          : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]"
-                      }`}
-                    >
-                      <Smartphone className="w-3 h-3" />
-                      <span>Mobile</span>
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("seo")}
-                      className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all ${
-                        activeTab === "seo"
-                          ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                          : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]"
-                      }`}
-                    >
-                      <TrendingUp className="w-3 h-3" />
-                      <span>SEO</span>
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("code")}
-                      className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all ${
-                        activeTab === "code"
-                          ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
-                          : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]"
-                      }`}
-                    >
-                      <Terminal className="w-3 h-3" />
-                      <span>Code</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Animated Template Content Panes */}
-                <div className="p-5 min-h-[310px] bg-gradient-to-b from-surface-100/90 to-[#050811] flex flex-col justify-between">
-                  {/* TAB 1: WEB APPLICATION DASHBOARD */}
-                  {activeTab === "web" && (
-                    <div className="space-y-4 animate-in fade-in duration-300">
-                      <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-lg bg-blue-600/30 border border-blue-500/40 flex items-center justify-center text-blue-400">
-                            <Code2 className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <div className="text-xs font-semibold text-slate-200">SaaS Metrics Dashboard</div>
-                            <div className="text-[10px] text-slate-400">Next.js 14 • High Availability</div>
-                          </div>
-                        </div>
-                        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-400 font-mono">
-                          <span>Online 99.98%</span>
-                        </div>
-                      </div>
-
-                      {/* 3 Metrics Cards */}
-                      <div className="grid grid-cols-3 gap-2.5">
-                        <div className="p-2.5 rounded-xl bg-surface-200/60 border border-white/[0.06]">
-                          <div className="text-[10px] text-slate-400">Lighthouse</div>
-                          <div className="text-base font-bold text-emerald-400">100/100</div>
-                          <div className="text-[9px] text-emerald-500/90 font-medium">Core Web Vitals</div>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-surface-200/60 border border-white/[0.06]">
-                          <div className="text-[10px] text-slate-400">Traffic (MoM)</div>
-                          <div className="text-base font-bold text-cyan-400">+148%</div>
-                          <div className="text-[9px] text-cyan-500/90 font-medium">SEO Optimized</div>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-surface-200/60 border border-white/[0.06]">
-                          <div className="text-[10px] text-slate-400">Avg Latency</div>
-                          <div className="text-base font-bold text-violet-400">28ms</div>
-                          <div className="text-[9px] text-violet-400/90 font-medium">Global Edge</div>
-                        </div>
-                      </div>
-
-                      {/* Interactive Visual Bar Chart */}
-                      <div className="p-3 rounded-xl bg-surface-200/40 border border-white/[0.06]">
-                        <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-                          <span className="flex items-center gap-1.5 font-medium text-slate-300">
-                            <TrendingUp className="w-3.5 h-3.5 text-blue-400" />
-                            Organic Conversion Pulse
-                          </span>
-                          <span className="text-emerald-400 font-mono text-[10px]">Optimal ↑</span>
-                        </div>
-                        <div className="h-14 flex items-end gap-1.5 pt-2">
-                          {[35, 45, 40, 60, 55, 75, 70, 85, 92, 100].map((val, i) => (
-                            <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                              <div
-                                className="w-full rounded-t-sm bg-gradient-to-t from-blue-600 via-indigo-500 to-cyan-400 opacity-80 hover:opacity-100 transition-opacity"
-                                style={{ height: `${val}%` }}
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* TAB 2: MOBILE APP INTERFACE */}
-                  {activeTab === "mobile" && (
-                    <div className="space-y-3 animate-in fade-in duration-300">
-                      <div className="w-full max-w-[280px] mx-auto p-3.5 rounded-2xl bg-surface-200/70 border border-white/[0.08] shadow-lg">
-                        <div className="w-12 h-1 bg-slate-700 rounded-full mx-auto mb-3" />
-                        <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/[0.06]">
-                          <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs">
-                              <Smartphone className="w-3.5 h-3.5" />
-                            </div>
-                            <span className="text-xs font-bold text-white">App Navigation</span>
-                          </div>
-                          <span className="text-[10px] font-mono text-cyan-400">iOS & Android</span>
-                        </div>
-
-                        {/* Interactive Mobile Feed item */}
-                        <div className="space-y-2">
-                          <div className="p-2.5 rounded-xl bg-surface-100/90 border border-white/[0.04] flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <div className="w-2 h-2 rounded-full bg-emerald-400" />
-                              <span className="text-[11px] text-slate-200 font-medium">Push Notification Sync</span>
-                            </div>
-                            <span className="text-[10px] text-slate-400">Active</span>
-                          </div>
-                          <div className="p-2.5 rounded-xl bg-surface-100/90 border border-white/[0.04] flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <div className="w-2 h-2 rounded-full bg-blue-400" />
-                              <span className="text-[11px] text-slate-200 font-medium">Biometric Auth Ready</span>
-                            </div>
-                            <span className="text-[10px] text-slate-400">Verified</span>
-                          </div>
-                          <div className="p-2.5 rounded-xl bg-surface-100/90 border border-white/[0.04] flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <div className="w-2 h-2 rounded-full bg-violet-400" />
-                              <span className="text-[11px] text-slate-200 font-medium">Offline Storage (SQLite)</span>
-                            </div>
-                            <span className="text-[10px] text-slate-400">Synced</span>
-                          </div>
-                        </div>
-
-                        <div className="mt-3 pt-2 border-t border-white/[0.06] flex items-center justify-around text-slate-400 text-xs">
-                          <span className="text-cyan-400 font-semibold">• Home</span>
-                          <span>• Orders</span>
-                          <span>• Profile</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* TAB 3: SEO OPTIMIZATION ANALYTICS */}
-                  {activeTab === "seo" && (
-                    <div className="space-y-3.5 animate-in fade-in duration-300">
-                      <div className="p-3 rounded-xl bg-surface-200/60 border border-white/[0.06]">
-                        <div className="flex items-center gap-2 mb-1.5 text-[10px] text-slate-400 font-mono">
-                          <Search className="w-3 h-3 text-cyan-400" />
-                          <span>Google Search Result Snippet Preview</span>
-                        </div>
-                        <div className="text-xs font-semibold text-blue-400 hover:underline">
-                          Professional Web & Mobile App Developer | SEO Specialist
-                        </div>
-                        <div className="text-[11px] text-slate-400 line-clamp-2 mt-1">
-                          High-performance custom web applications, cross-platform mobile apps, and technical SEO architecture engineered for organic business growth.
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <div className="p-2.5 rounded-xl bg-surface-200/50 border border-white/[0.06]">
-                          <div className="text-[10px] text-slate-400">Target Keyword Rank</div>
-                          <div className="text-sm font-bold text-emerald-400 mt-0.5">Top 3 Results</div>
-                          <div className="text-[9px] text-slate-500">Rich snippets enabled</div>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-surface-200/50 border border-white/[0.06]">
-                          <div className="text-[10px] text-slate-400">Schema.org JSON-LD</div>
-                          <div className="text-sm font-bold text-cyan-400 mt-0.5">Person & Org</div>
-                          <div className="text-[9px] text-slate-500">Google Rich Results valid</div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-950/20 border border-emerald-500/20 text-emerald-300 text-xs">
-                        <div className="flex items-center gap-1.5">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                          <span>Core Web Vitals Status</span>
-                        </div>
-                        <span className="font-mono font-bold text-[11px]">ALL GREEN (PASSED)</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* TAB 4: CODE TERMINAL WITH COPY */}
-                  {activeTab === "code" && (
-                    <div className="space-y-2 animate-in fade-in duration-300 font-mono text-[11px]">
-                      <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
-                        <span className="text-slate-400 text-[10px]">portfolio.config.ts</span>
-                        <button
-                          onClick={handleCopyCode}
-                          className="flex items-center gap-1 text-[10px] text-slate-300 hover:text-white px-2 py-0.5 rounded bg-surface-200 border border-white/[0.06]"
-                        >
-                          {copied ? (
-                            <>
-                              <Check className="w-3 h-3 text-emerald-400" />
-                              <span className="text-emerald-400">Copied!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3 text-slate-400" />
-                              <span>Copy</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-
-                      <div className="leading-relaxed text-slate-300 space-y-1 overflow-x-auto py-1">
-                        <div>
-                          <span className="text-violet-400">import</span> &#123; Developer &#125;{" "}
-                          <span className="text-violet-400">from</span>{" "}
-                          <span className="text-emerald-300">&quot;@/portfolio&quot;</span>;
-                        </div>
-                        <div className="text-slate-500">&#47;&#47; Initialize client project architecture</div>
-                        <div>
-                          <span className="text-blue-400">const</span> developer ={" "}
-                          <span className="text-violet-400">new</span>{" "}
-                          <span className="text-amber-300">Developer</span>(&#123;
-                        </div>
-                        <div className="pl-4">
-                          <span className="text-slate-400">stack:</span> [
-                          <span className="text-emerald-300">&quot;Next.js 14&quot;</span>,{" "}
-                          <span className="text-emerald-300">&quot;React&quot;</span>,{" "}
-                          <span className="text-emerald-300">&quot;TypeScript&quot;</span>],
-                        </div>
-                        <div className="pl-4">
-                          <span className="text-slate-400">seoScore:</span>{" "}
-                          <span className="text-cyan-400">100</span>,
-                        </div>
-                        <div className="pl-4">
-                          <span className="text-slate-400">readyToDeploy:</span>{" "}
-                          <span className="text-violet-400">true</span>,
-                        </div>
-                        <div>&#125;);</div>
-                        <div className="pt-1 flex items-center gap-1 text-slate-400">
-                          <span className="text-emerald-400">❯</span>
-                          <span>ready for production build</span>
-                          <span className="w-1.5 h-3 bg-blue-400 inline-block animate-pulse" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Bottom Verification Footer inside showcase */}
-                  <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400">
-                    <div className="flex items-center gap-1.5">
-                      <Cpu className="w-3.5 h-3.5 text-blue-400" />
-                      <span>Production Ready Architecture</span>
-                    </div>
-                    <span className="font-mono text-cyan-400">SLA Guaranteed</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Floating Bento Micro-Badge (Top-Right) */}
-              <div className="absolute -top-5 -right-3 sm:-right-6 px-3.5 py-2 rounded-xl bg-[#090d16]/95 border border-indigo-500/30 shadow-xl backdrop-blur-xl hidden sm:flex items-center gap-2 animate-float">
-                <div className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-                <span className="text-xs font-semibold text-white">Next.js 14 • React • TS</span>
-              </div>
-
-              {/* Floating Bento Micro-Badge (Bottom-Left) */}
-              <div className="absolute -bottom-6 -left-3 sm:-left-6 px-3.5 py-2.5 rounded-xl bg-[#090d16]/95 border border-emerald-500/30 shadow-xl backdrop-blur-xl flex items-center gap-2.5 animate-float-delayed">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400">
-                  <Zap className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-[11px] font-semibold text-white">Lighthouse Performance</div>
-                  <div className="text-[10px] text-emerald-400 font-mono">100 / 100 Speed Score</div>
-                </div>
+              <div className="text-white font-archivo text-8xl sm:text-[16vw] font-black tracking-tighter">
+                {curtainScrambleWordmark}
               </div>
             </div>
+          )}
+        </div>
+      )}
+
+      {/* =====================================================================
+          TOP: ROW OF 12 PHOTO TILES (HANGING FROM VERY TOP EDGE, NO GAPS)
+          ===================================================================== */}
+      <div className="relative w-full overflow-visible z-10">
+        <div className="relative w-full h-[68vh] overflow-visible">
+          {Array.from({ length: visibleCount }).map((_, slot) => {
+            const currentTileWidth = tileWidth;
+            const tileLeft = slot * currentTileWidth - subOffset;
+            const tileCenter = tileLeft + currentTileWidth / 2;
+            const centerRatio = Math.max(0, Math.min(1, tileCenter / windowDims.width));
+
+            // Rising staircase heights: left 40% (phone: 27%) -> right 62% (phone: 44%)
+            const baseHeight = windowDims.isMobile
+              ? (0.27 + 0.17 * centerRatio) * windowDims.height
+              : (0.4 + 0.22 * centerRatio) * windowDims.height;
+
+            const totalTiles = PROJECTS.length;
+            const projectIndex =
+              (((Math.floor(stripOffset / currentTileWidth) + slot) % totalTiles) +
+                totalTiles) %
+              totalTiles;
+            const isHovered = hoveredTileIndex === projectIndex;
+            const tileHeight = isHovered
+              ? baseHeight + windowDims.height * 0.06
+              : baseHeight;
+
+            const [imgUrl, name] = PROJECTS[projectIndex];
+
+            // Parallax shift calculation
+            const parallaxX = (centerRatio - 0.5) * -16;
+
+            return (
+              <div
+                key={slot}
+                style={{
+                  width: `${currentTileWidth}px`,
+                  height: `${tileHeight}px`,
+                  transform: `translate3d(${tileLeft}px, 0px, 0px)`,
+                  transition: isHovered
+                    ? "height 0.25s cubic-bezier(0.16, 1, 0.3, 1)"
+                    : "height 0.1s linear",
+                }}
+                className="absolute top-0 left-0 overflow-hidden bg-[#0c0c0c] border-r border-[#ecebe4]/20 group"
+              >
+                {/* Photo with Sideways Parallax & 4.5% Hover Zoom */}
+                <div
+                  className="w-[124%] h-full relative -left-[12%] overflow-hidden transition-transform duration-300 ease-out"
+                  style={{
+                    transform: `translateX(${parallaxX}%) scale(${
+                      isHovered ? 1.045 : 1.0
+                    })`,
+                  }}
+                >
+                  <img
+                    src={imgUrl}
+                    alt={name}
+                    className="w-full h-full object-cover object-center pointer-events-none"
+                    loading="eager"
+                  />
+                  <div className="absolute inset-0 bg-[#0c0c0c]/10" />
+                </div>
+
+                {/* Lemon "View project" pill (#f4ee7a) sliding in from tile's right edge */}
+                <div
+                  className={`absolute bottom-4 right-4 z-20 transition-transform duration-300 ease-out ${
+                    isHovered ? "translate-x-0 opacity-100" : "translate-x-12 opacity-0"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f4ee7a] text-[#0c0c0c] font-archivo font-extrabold text-[11px] uppercase tracking-wider shadow-lg">
+                    <span>View project</span>
+                    <span>→</span>
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Dynamic Caption under the Hovered Tile */}
+        {hoveredTileIndex !== null && (
+          <div
+            className="absolute z-30 pointer-events-none transition-all duration-150"
+            style={{
+              top: `${hoveredPos.top + 14}px`,
+              left: `${Math.max(16, Math.min(windowDims.width - 320, hoveredPos.left + 16))}px`,
+            }}
+          >
+            <div className="font-archivo font-extrabold text-base sm:text-xl uppercase tracking-tighter text-[#0c0c0c] leading-none mb-1">
+              {scrambledProjectName}
+            </div>
+            <div className="font-inter text-xs text-[#0c0c0c]/70 font-medium">
+              {scrambledClientLine}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* =====================================================================
+          BOTTOM SECTION: WORDMARK, STUDIO DESCRIPTION, MENU BUTTON
+          ===================================================================== */}
+      <div className="relative z-20 px-6 sm:px-10 pb-6 pt-2">
+        <div className="flex flex-col md:flex-row items-end justify-between gap-6">
+          {/* Bottom Left: Huge "KIKO" Wordmark */}
+          <div className="leading-none select-none">
+            <h1
+              className="font-archivo font-black tracking-[-0.05em] text-[#0c0c0c] leading-none"
+              style={{
+                fontSize: windowDims.isMobile ? "33vw" : "18vw",
+              }}
+            >
+              {heroWordmarkScramble}
+            </h1>
+          </div>
+
+          {/* Bottom Right of Centre: KIKO STUDIO© and 3-line description */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-end gap-8 mb-2 md:mb-5">
+            <div className="max-w-xs space-y-1.5 text-xs text-[#0c0c0c]/80 leading-relaxed font-inter">
+              <div className="font-archivo font-black text-xs uppercase tracking-wider text-[#0c0c0c]">
+                KIKO STUDIO©
+              </div>
+              <p>
+                Playful digital experiences, tactile design systems & brand identities.
+              </p>
+              <p>We craft products that move, make sound, and feel alive.</p>
+              <p className="text-[#0c0c0c] font-semibold">
+                Based in Milan & Tokyo — working worldwide.
+              </p>
+            </div>
+
+            {/* Black Square Menu Button with 2 lines */}
+            <button
+              onClick={() => {
+                audio.playClick();
+                const aboutEl = document.getElementById("about");
+                if (aboutEl) aboutEl.scrollIntoView({ behavior: "smooth" });
+              }}
+              aria-label="Open Studio Menu"
+              className="w-12 h-12 rounded-lg bg-[#0c0c0c] hover:bg-[#262626] text-[#ecebe4] flex flex-col justify-center items-center gap-1.5 transition-all shadow-md shrink-0 active:scale-95"
+            >
+              <span className="w-5 h-[2px] bg-[#ecebe4] rounded-full inline-block" />
+              <span className="w-5 h-[2px] bg-[#ecebe4] rounded-full inline-block" />
+            </button>
+          </div>
+        </div>
+
+        {/* =====================================================================
+            FOOTER BAR (Small caps, speaker toggle icon, socials)
+            ===================================================================== */}
+        <div className="mt-4 pt-3 border-t border-[#0c0c0c]/15 flex flex-wrap items-center justify-between gap-4 text-[11px] font-archivo font-bold uppercase tracking-wider text-[#0c0c0c]/80">
+          <div className="flex items-center gap-4 flex-wrap">
+            <span>© 2026 · STUDIO KIKO</span>
+            <span>|</span>
+            <a href="#about" className="hover:text-[#0c0c0c] transition-colors">
+              PRIVACY
+            </a>
+            <span>|</span>
+            <a href="#about" className="hover:text-[#0c0c0c] transition-colors">
+              COOKIES
+            </a>
+            <span>|</span>
+            {/* Speaker Sound Toggle Button */}
+            <button
+              onClick={toggleSound}
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-[#0c0c0c]/30 hover:border-[#0c0c0c] text-[10px] tracking-widest text-[#0c0c0c] transition-colors"
+              aria-label="Toggle Synthesized Audio"
+            >
+              <span>{soundActive ? "🔊 SOUND ON" : "🔇 SOUND OFF"}</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <a
+              href="https://linkedin.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#0c0c0c] transition-colors"
+            >
+              LINKEDIN
+            </a>
+            <span>|</span>
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#0c0c0c] transition-colors"
+            >
+              INSTAGRAM
+            </a>
           </div>
         </div>
       </div>

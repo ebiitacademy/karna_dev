@@ -11,9 +11,10 @@ export function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      // Reveal navbar only after scrolling down past the KIKO hero section
+      setIsScrolled(window.scrollY > 80);
 
-      const sections = ["home", "about", "services", "portfolio", "skills", "pricing", "contact"];
+      const sections = ["hero-hang-time", "about", "services", "portfolio", "skills", "pricing", "contact"];
       const scrollPosition = window.scrollY + 120;
 
       for (const section of sections) {
@@ -22,7 +23,7 @@ export function Navbar() {
           const top = el.offsetTop;
           const height = el.offsetHeight;
           if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveSection(section);
+            setActiveSection(section === "hero-hang-time" ? "home" : section);
             break;
           }
         }
@@ -34,7 +35,7 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { name: "Home", href: "#home" },
+    { name: "Home", href: "#hero-hang-time" },
     { name: "About", href: "#about" },
     { name: "Services", href: "#services" },
     { name: "Portfolio", href: "#portfolio" },
@@ -46,15 +47,15 @@ export function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-[#030712]/80 backdrop-blur-md border-b border-white/[0.08] shadow-lg shadow-black/30 py-3.5"
-          : "bg-transparent py-5"
+          ? "translate-y-0 opacity-100 bg-[#030712]/90 backdrop-blur-md border-b border-white/[0.08] shadow-lg shadow-black/40 py-3.5"
+          : "-translate-y-full opacity-0 pointer-events-none py-5"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Logo */}
           <a
-            href="#home"
+            href="#hero-hang-time"
             className="flex items-center gap-2.5 group focus:outline-none"
             aria-label="Home"
           >
@@ -66,7 +67,7 @@ export function Navbar() {
                 {siteConfig.developer.name}
               </span>
               <span className="text-[11px] text-slate-400 tracking-wider uppercase font-medium">
-                Portfolio
+                Portfolio & Studio
               </span>
             </div>
           </a>
@@ -74,7 +75,7 @@ export function Navbar() {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-1 bg-surface-100/60 border border-white/[0.08] rounded-full px-4 py-1.5 backdrop-blur-md shadow-inner shadow-white/[0.02]">
             {navLinks.map((link) => {
-              const isActive = activeSection === link.href.substring(1);
+              const isActive = activeSection === (link.href === "#hero-hang-time" ? "home" : link.href.substring(1));
               return (
                 <a
                   key={link.name}
