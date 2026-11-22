@@ -1,66 +1,69 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Archivo:wght@800;900&family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ========================================================
-   CUSTOMISE: KIKO Hang Time Palette & Metrics
+   CUSTOMISE: 3D Fanned Deck Hero Palette & Metrics
    ======================================================== */
 :root {
-  --kiko-bg: #ecebe4;
-  --kiko-ink: #0c0c0c;
-  --kiko-pill: #f4ee7a;
-  --kiko-tile-w: clamp(220px, 28.8vw, 560px);
-  --kiko-tile-h-min: 0.40; /* 40% vh at left */
-  --kiko-tile-h-max: 0.62; /* 62% vh at right */
-  --kiko-tile-hover-drop: 6vh; /* drops 6% vh taller */
-  --kiko-font-wordmark: 'Archivo', -apple-system, sans-serif;
-  --kiko-font-serif: 'Instrument Serif', Georgia, serif;
-  --kiko-font-ui: 'Inter', -apple-system, sans-serif;
-}
+  /* Stage Background */
+  --hero-stage-bg: #050505;
 
-@media (max-width: 760px) {
-  :root {
-    --kiko-tile-w: 62vw;
-    --kiko-tile-h-min: 0.27; /* 27% vh at left */
-    --kiko-tile-h-max: 0.44; /* 44% vh at right */
-  }
+  /* Card Geometry */
+  --hero-card-w: clamp(150px, min(30vw, 50vh), 380px);
+  --hero-card-ratio: 4.1 / 3; /* Ratio 3:4.1 */
+  --hero-card-radius: 14px;
+  --hero-stage-perspective: 1400px;
+
+  /* Ambient Glow */
+  --hero-glow-blur: 90px;
+  --hero-glow-opacity: 0.16;
+
+  /* Typography */
+  --hero-font-ui: 'Space Grotesk', -apple-system, sans-serif;
+  --hero-font-mono: 'Space Mono', monospace;
+
+  /* Interactive Elements */
+  --hero-btn-bg: rgba(14, 14, 18, 0.85);
+  --hero-btn-border: rgba(255, 255, 255, 0.16);
+  --hero-btn-text: #ffffff;
+  --hero-btn-hover-bg: #ffffff;
+  --hero-btn-hover-text: #050505;
 }
 
 @layer base {
   :root {
-    --background: 3 7 18;
+    --background: 5 5 5;
     --foreground: 248 250 252;
   }
 
   html {
     scroll-behavior: smooth;
-    color-scheme: light dark;
-    background-color: #030712;
+    color-scheme: dark;
+    background-color: #050505;
     color: #f8fafc;
   }
 
   body {
     overflow-x: hidden;
+    background-color: #050505;
     min-height: 100vh;
   }
 
   ::selection {
-    background-color: #0c0c0c;
-    color: #f4ee7a;
+    background-color: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
   }
 }
 
 @layer utilities {
-  .font-archivo {
-    font-family: var(--kiko-font-wordmark);
+  .font-space-grotesk {
+    font-family: var(--hero-font-ui);
   }
-  .font-instrument {
-    font-family: var(--kiko-font-serif);
-  }
-  .font-inter {
-    font-family: var(--kiko-font-ui);
+  .font-space-mono {
+    font-family: var(--hero-font-mono);
   }
 }
 
@@ -70,16 +73,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0c0c0c;
+  background: #050505;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #333333;
+  background: #222222;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #555555;
+  background: #3a3a3a;
 }
 
 /* Accessibility: Reduced motion preference */
@@ -96,6 +99,6 @@
 
 /* Focus styles for keyboard accessibility */
 :focus-visible {
-  outline: 2px solid #0c0c0c;
+  outline: 2px solid #ffffff;
   outline-offset: 3px;
 }

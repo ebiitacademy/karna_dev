@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/config/site";
 
-export const runtime = "edge";
 
 export const alt = "Professional Web & Mobile App Developer | SEO Specialist";
 export const size = {
