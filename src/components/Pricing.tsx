@@ -1,123 +1,165 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { siteConfig } from "@/config/site";
-import {
-  Check,
-  Sparkles,
-  ArrowRight,
-  ShieldAlert,
-  HelpCircle,
-  Zap,
-} from "lucide-react";
+import { Check, ArrowRight, HelpCircle, Sparkles } from "lucide-react";
+
+type PricingFilter = "all" | "one-time" | "monthly";
 
 export function Pricing() {
+  const [filter, setFilter] = useState<PricingFilter>("all");
+
+  const filteredPlans = siteConfig.pricing.filter((plan) => {
+    if (filter === "one-time") return !plan.isMonthly;
+    if (filter === "monthly") return Boolean(plan.isMonthly);
+    return true;
+  });
+
+  const tabs: { id: PricingFilter; label: string }[] = [
+    { id: "all", label: "All Plans" },
+    { id: "one-time", label: "One-Time Builds" },
+    { id: "monthly", label: "Monthly Retainers" },
+  ];
+
   return (
-    <section id="pricing" className="py-24 relative overflow-hidden bg-surface-50/30">
-      {/* Background ambient lighting */}
-      <div className="absolute top-1/4 right-1/4 w-[35rem] h-[35rem] bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/3 left-1/4 w-[35rem] h-[35rem] bg-violet-600/10 rounded-full blur-3xl pointer-events-none" />
-
+    <section id="pricing" className="py-24 relative overflow-hidden bg-slate-50/70 border-y border-slate-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-3">
-            <Zap className="w-3.5 h-3.5" />
-            <span>Investment Plans</span>
+        {/* Editorial Section Header + Sliding Filter */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14"
+        >
+          <div>
+            <div className="text-xs font-mono uppercase tracking-widest text-blue-600 mb-3">
+              05 / Pricing
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight">
+              Transparent <span className="gradient-text-accent">engagement plans.</span>
+            </h2>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4">
-            Transparent <span className="gradient-text-accent">Pricing</span>
-          </h2>
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
-            Flexible solutions for businesses of every size.
-          </p>
-        </div>
 
-        {/* 6 Pricing Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-          {siteConfig.pricing.map((plan) => (
-            <div
-              key={plan.id}
-              className={`relative rounded-2xl p-7 flex flex-col justify-between transition-all duration-300 ${
-                plan.isPopular
-                  ? "bg-gradient-to-b from-surface-100 via-surface-100/90 to-surface-200/90 border-2 border-blue-500/50 shadow-2xl shadow-blue-500/20 scale-[1.02] z-20"
-                  : "bg-surface-100/70 border border-white/[0.08] hover:border-white/[0.2] hover:bg-surface-100/90 shadow-xl"
-              }`}
-            >
-              {/* Popular Badge */}
-              {plan.isPopular && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-blue-600 to-violet-600 text-[11px] font-bold text-white uppercase tracking-wider shadow-md shadow-blue-600/30 border border-white/20 flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3 text-cyan-300" />
-                  <span>Most Popular Choice</span>
-                </div>
-              )}
-
-              <div>
-                {/* Header: Name & Monthly pill */}
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xl font-bold text-white">{plan.name}</h3>
-                  {plan.isMonthly && (
-                    <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-300 border border-violet-500/30">
-                      Recurring Monthly
-                    </span>
+          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-white border border-slate-200 shadow-sm w-fit">
+            {tabs.map((tab) => {
+              const isActive = filter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilter(tab.id)}
+                  className={`relative px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                    isActive ? "text-white" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="pricing-filter-pill"
+                      transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                      className="absolute inset-0 rounded-lg bg-gradient-to-r from-blue-600 to-violet-600 shadow-sm"
+                    />
                   )}
-                </div>
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </motion.div>
 
-                <p className="text-xs text-slate-400 min-h-[34px] mb-5 leading-relaxed">
-                  {plan.description}
-                </p>
+        {/* Pricing Cards Grid */}
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+          <AnimatePresence mode="popLayout">
+            {filteredPlans.map((plan) => (
+              <motion.div
+                layout
+                key={plan.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.3 }}
+                className={`relative rounded-2xl p-7 flex flex-col justify-between transition-all ${
+                  plan.isPopular
+                    ? "bg-white border-2 border-blue-500 shadow-xl shadow-blue-500/10"
+                    : "bg-white border border-slate-200/90 shadow-sm hover:shadow-md hover:border-slate-300"
+                }`}
+              >
+                {plan.isPopular && (
+                  <div className="absolute -top-3 right-6 px-3 py-1 rounded-full bg-gradient-to-r from-blue-600 to-violet-600 text-[10px] font-mono font-semibold text-white uppercase tracking-wider shadow-sm flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-cyan-200" />
+                    <span>Popular</span>
+                  </div>
+                )}
 
-                {/* Price Display */}
-                <div className="mb-6 pb-6 border-b border-white/[0.08]">
-                  <div className="text-xs text-slate-400 font-medium mb-1">Starting at</div>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                      {plan.price}
-                    </span>
-                    {plan.period && (
-                      <span className="text-sm font-semibold text-slate-400">{plan.period}</span>
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
+                    {plan.isMonthly && (
+                      <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200">
+                        Monthly
+                      </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-1">INR (Indian Rupees)</div>
-                </div>
 
-                {/* Features List */}
-                <div className="space-y-3 mb-8">
-                  <div className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                    What&apos;s Included:
-                  </div>
-                  {plan.features.map((feature, fIndex) => (
-                    <div key={fIndex} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300">
-                      <div className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                        <Check className="w-2.5 h-2.5" />
-                      </div>
-                      <span>{feature}</span>
+                  <p className="text-xs sm:text-sm text-slate-600 min-h-[38px] mb-5 leading-relaxed">
+                    {plan.description}
+                  </p>
+
+                  <div className="mb-6 pb-5 border-b border-slate-200">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">
+                      Starting from
                     </div>
-                  ))}
-                </div>
-              </div>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                        {plan.price}
+                      </span>
+                      {plan.period && (
+                        <span className="text-sm font-medium text-slate-500">{plan.period}</span>
+                      )}
+                    </div>
+                  </div>
 
-              {/* Get a Quote Action CTA */}
-              <div>
+                  <ul className="space-y-2.5 mb-8">
+                    {plan.features.map((feature, fIndex) => (
+                      <li
+                        key={fIndex}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700"
+                      >
+                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
                 <a
-                  href={`#contact?plan=${encodeURIComponent(plan.name)}`}
+                  href="#contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    window.dispatchEvent(
+                      new CustomEvent("select-pricing-plan", {
+                        detail: { planName: plan.name },
+                      })
+                    );
+                    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+                  }}
                   className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 ${
                     plan.isPopular
-                      ? "bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-white shadow-lg shadow-blue-600/30 hover:shadow-blue-500/40 hover:-translate-y-0.5"
-                      : "bg-surface-200/80 hover:bg-surface-300 text-slate-200 hover:text-white border border-white/10"
+                      ? "bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-white shadow-md shadow-blue-600/20"
+                      : "bg-slate-900 hover:bg-blue-600 text-white"
                   }`}
                 >
                   <span>Get a Quote</span>
                   <ArrowRight className="w-4 h-4" />
                 </a>
-              </div>
-            </div>
-          ))}
-        </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
 
-        {/* Pricing Disclaimer Note (Required by prompt) */}
-        <div className="max-w-2xl mx-auto p-4 rounded-xl bg-surface-100/60 border border-white/[0.08] text-center text-xs text-slate-400 flex items-center justify-center gap-2">
-          <HelpCircle className="w-4 h-4 text-blue-400 shrink-0" />
+        <div className="max-w-2xl mx-auto px-4 py-3 rounded-xl bg-white border border-slate-200 text-center text-xs text-slate-600 flex items-center justify-center gap-2 shadow-sm">
+          <HelpCircle className="w-4 h-4 text-blue-600 shrink-0" />
           <span>{siteConfig.pricingDisclaimer}</span>
         </div>
       </div>

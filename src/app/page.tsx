@@ -13,7 +13,7 @@ import { Footer } from "@/components/Footer";
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-[#030712] text-slate-100 flex flex-col">
+    <div className="relative min-h-screen bg-white text-slate-900 flex flex-col">
       <Navbar />
       <main className="flex-grow">
         <Hero />

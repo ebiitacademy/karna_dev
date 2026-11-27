@@ -1,240 +1,475 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
+import Image from "next/image";
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useSpring,
+  useMotionTemplate,
+} from "framer-motion";
 import { siteConfig } from "@/config/site";
 import {
   ArrowRight,
+  ArrowUpRight,
+  Check,
+  Copy,
   Code2,
-  TrendingUp,
-  Zap,
-  CheckCircle2,
-  Sparkles,
-  ExternalLink,
-  Layers,
-  Activity,
+  Eye,
+  Github,
+  Linkedin,
   Terminal,
 } from "lucide-react";
 
+const STACK_ITEMS = [
+  "Next.js",
+  "TypeScript",
+  "React Native",
+  "Node.js",
+  "PostgreSQL",
+  "Tailwind CSS",
+];
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 16 },
+  visible: (delay: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] },
+  }),
+};
+
 export function Hero() {
+  const projects = siteConfig.projects;
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [viewMode, setViewMode] = useState<"preview" | "architecture">("preview");
+  const [isPaused, setIsPaused] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const currentProject = projects[activeIndex];
+
+  // Subtle cursor spotlight on the light hero background
+  const sectionRef = useRef<HTMLElement>(null);
+  const mouseX = useMotionValue(-1000);
+  const mouseY = useMotionValue(-1000);
+  const spotlightBg = useMotionTemplate`radial-gradient(620px circle at ${mouseX}px ${mouseY}px, rgba(37, 99, 235, 0.06), rgba(124, 58, 237, 0.03) 45%, transparent 70%)`;
+
+  // Subtle 3D perspective tilt on the product stage
+  const stageRef = useRef<HTMLDivElement>(null);
+  const rawRotateX = useMotionValue(0);
+  const rawRotateY = useMotionValue(0);
+  const rotateX = useSpring(rawRotateX, { stiffness: 160, damping: 24 });
+  const rotateY = useSpring(rawRotateY, { stiffness: 160, damping: 24 });
+
+  useEffect(() => {
+    if (isPaused || viewMode !== "preview" || projects.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % projects.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [isPaused, viewMode, projects.length]);
+
+  const handleSectionMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!sectionRef.current) return;
+    const rect = sectionRef.current.getBoundingClientRect();
+    mouseX.set(e.clientX - rect.left);
+    mouseY.set(e.clientY - rect.top);
+  };
+
+  const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
+    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
+    rawRotateX.set(-yPct * 6);
+    rawRotateY.set(xPct * 6);
+  };
+
+  const handleStageMouseLeave = () => {
+    setIsPaused(false);
+    rawRotateX.set(0);
+    rawRotateY.set(0);
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(siteConfig.developer.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      window.location.href = `mailto:${siteConfig.developer.email}`;
+    }
+  };
+
   return (
     <section
+      ref={sectionRef}
       id="home"
-      className="relative min-h-[92vh] pt-32 pb-20 md:pt-40 md:pb-28 flex items-center overflow-hidden bg-grid-pattern"
+      onMouseMove={handleSectionMouseMove}
+      className="relative min-h-[92vh] pt-28 pb-16 md:pt-36 md:pb-24 flex items-center overflow-hidden bg-white"
     >
-      {/* Ambient background glows */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/3 right-1/4 -translate-y-1/2 w-[30rem] h-[30rem] bg-violet-600/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 left-1/3 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+      {/* Masked Grid Background */}
+      <div className="absolute inset-0 bg-grid-pattern-masked pointer-events-none" />
+
+      {/* Cursor Spotlight */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none hidden lg:block"
+        style={{ background: spotlightBg }}
+      />
+
+      {/* Soft Pastel Ambient Glows */}
+      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[28rem] h-[28rem] bg-blue-100/70 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-[28rem] h-[28rem] bg-violet-100/60 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left Column: Hero Copy & Actions */}
-          <div className="lg:col-span-7 flex flex-col items-start text-left">
-            {/* Availability Indicator */}
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs font-medium mb-6 shadow-sm shadow-emerald-950/30">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          {/* Left Column: Editorial Developer Intro */}
+          <div className="lg:col-span-6 flex flex-col items-start text-left">
+            {/* Minimal Status Line */}
+            <motion.div
+              custom={0}
+              initial="hidden"
+              animate="visible"
+              variants={fadeUp}
+              className="inline-flex items-center gap-2.5 text-xs font-mono text-slate-700 mb-7 px-3 py-1.5 rounded-full bg-slate-100/80 border border-slate-200"
+            >
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
               <span>{siteConfig.developer.availability}</span>
-            </div>
+              <span className="text-slate-300">/</span>
+              <span className="text-slate-500">{siteConfig.developer.location}</span>
+            </motion.div>
 
-            {/* Small Label */}
-            <div className="flex items-center gap-2 mb-4 text-xs sm:text-sm font-semibold tracking-wider uppercase text-blue-400">
-              <Sparkles className="w-4 h-4 text-cyan-400" />
-              <span>FULL-STACK DEVELOPER & DIGITAL SOLUTIONS EXPERT</span>
-            </div>
+            {/* Editorial Headline */}
+            <motion.h1
+              custom={0.08}
+              initial="hidden"
+              animate="visible"
+              variants={fadeUp}
+              className="text-4xl sm:text-5xl xl:text-[3.65rem] font-bold tracking-tight text-slate-900 leading-[1.08] mb-6"
+            >
+              Hi, I&apos;m {siteConfig.developer.name}.
+              <span className="block mt-1.5 text-slate-700 font-semibold">
+                I engineer{" "}
+                <span className="hero-gradient-shimmer font-bold">
+                  web apps &amp; products
+                </span>{" "}
+                that ship.
+              </span>
+            </motion.h1>
 
-            {/* Main H1 */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12] mb-6">
-              Building Powerful{" "}
-              <span className="gradient-text-accent">Websites & Mobile Apps</span>{" "}
-              That Grow Your Business
-            </h1>
+            {/* Concise Bio */}
+            <motion.p
+              custom={0.16}
+              initial="hidden"
+              animate="visible"
+              variants={fadeUp}
+              className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mb-8"
+            >
+              Full-stack developer crafting fast, production-grade software with{" "}
+              <span className="text-slate-900 font-medium">Next.js</span>,{" "}
+              <span className="text-slate-900 font-medium">TypeScript</span>, and{" "}
+              <span className="text-slate-900 font-medium">mobile apps</span>—from zero-to-one
+              MVPs to scalable SaaS platforms.
+            </motion.p>
 
-            {/* Description */}
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mb-8">
-              {siteConfig.developer.heroDescription}
-            </p>
-
-            {/* CTA Group */}
-            <div className="flex flex-wrap items-center gap-4 w-full sm:w-auto mb-10">
-              <a
-                href="#contact"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 rounded-xl hover:from-blue-500 hover:to-violet-500 shadow-xl shadow-blue-600/30 hover:shadow-blue-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 border border-white/15"
-              >
-                <span>Let&apos;s Work Together</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
-
+            {/* Primary & Secondary Actions */}
+            <motion.div
+              custom={0.24}
+              initial="hidden"
+              animate="visible"
+              variants={fadeUp}
+              className="flex flex-wrap items-center gap-3.5 w-full sm:w-auto mb-9"
+            >
               <a
                 href="#portfolio"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold text-slate-200 bg-surface-100/80 hover:bg-surface-200 rounded-xl border border-white/10 hover:border-white/20 transition-all duration-200 hover:text-white"
+                className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 rounded-xl shadow-lg shadow-blue-600/20 hover:shadow-blue-500/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
               >
-                <Layers className="w-4 h-4 text-blue-400" />
-                <span>Explore My Work</span>
+                <span>View Selected Work</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </a>
-            </div>
 
-            {/* Trust highlights under Hero */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full pt-6 border-t border-white/[0.08]">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-300">
-                <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />
-                <span>Modern Clean Code</span>
+              <a
+                href="#contact"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-medium text-slate-700 bg-white hover:bg-slate-50 rounded-xl border border-slate-200 hover:border-slate-300 shadow-sm transition-all duration-200"
+              >
+                <span>Get in Touch</span>
+              </a>
+            </motion.div>
+
+            {/* Direct Contact & Social Row */}
+            <motion.div
+              custom={0.32}
+              initial="hidden"
+              animate="visible"
+              variants={fadeUp}
+              className="flex flex-wrap items-center gap-3 mb-9"
+            >
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/70 border border-slate-200 text-xs font-mono text-slate-700 hover:text-slate-900 transition-colors"
+              >
+                {copiedEmail ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="text-emerald-700 font-medium">Copied email</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-slate-500" />
+                    <span>{siteConfig.developer.email}</span>
+                  </>
+                )}
+              </button>
+
+              <div className="flex items-center gap-1.5">
+                <a
+                  href={siteConfig.developer.socials.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200/70 border border-slate-200 text-slate-600 hover:text-slate-900 transition-colors"
+                >
+                  <Github className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href={siteConfig.developer.socials.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200/70 border border-slate-200 text-slate-600 hover:text-slate-900 transition-colors"
+                >
+                  <Linkedin className="w-3.5 h-3.5" />
+                </a>
               </div>
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-300">
-                <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
-                <span>100% Mobile Responsive</span>
+            </motion.div>
+
+            {/* Minimal Tech Stack Line */}
+            <motion.div
+              custom={0.4}
+              initial="hidden"
+              animate="visible"
+              variants={fadeUp}
+              className="w-full pt-6 border-t border-slate-200"
+            >
+              <div className="text-[11px] font-mono uppercase tracking-widest text-slate-400 mb-2.5">
+                Core Stack
               </div>
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-300 col-span-2 sm:col-span-1">
-                <CheckCircle2 className="w-4 h-4 text-violet-400 shrink-0" />
-                <span>Technical SEO Ready</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Premium Developer Visual Showcase */}
-          <div className="lg:col-span-5 relative mt-6 lg:mt-0 flex justify-center">
-            <div className="relative w-full max-w-lg">
-              {/* Outer Glow Halo */}
-              <div className="absolute -inset-1.5 bg-gradient-to-r from-blue-500/20 via-indigo-500/20 to-violet-500/20 rounded-3xl blur-xl opacity-75" />
-
-              {/* Main Laptop Mockup Frame */}
-              <div className="relative rounded-2xl bg-surface-100/90 border border-white/[0.12] shadow-2xl backdrop-blur-xl overflow-hidden">
-                {/* macOS Style Window Controls & Address Bar */}
-                <div className="flex items-center justify-between px-4 py-3 bg-[#0B0F19]/90 border-b border-white/[0.08]">
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-rose-500/80" />
-                    <div className="w-3 h-3 rounded-full bg-amber-500/80" />
-                    <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                  </div>
-                  <div className="flex items-center gap-2 px-3 py-1 bg-surface-200/80 rounded-md border border-white/[0.06] text-[11px] text-slate-400 font-mono">
-                    <span className="text-emerald-400">🔒</span>
-                    <span>https://production-app.dev</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-                    <span className="text-[10px] text-slate-400 font-mono">LIVE</span>
-                  </div>
-                </div>
-
-                {/* Laptop Screen Content: SaaS Dashboard Mockup */}
-                <div className="p-5 space-y-4 bg-gradient-to-b from-surface-100/95 to-[#070b14]/95">
-                  {/* Top Bar inside app */}
-                  <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-lg bg-blue-600/30 border border-blue-500/40 flex items-center justify-center text-blue-400">
-                        <Code2 className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-slate-200">Production Dashboard</div>
-                        <div className="text-[10px] text-slate-400">Next.js 14 • High Availability</div>
-                      </div>
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-[10px] text-blue-300 font-mono">
-                      <span>99.98% SLA</span>
-                    </div>
-                  </div>
-
-                  {/* 3 Metrics Cards inside dashboard */}
-                  <div className="grid grid-cols-3 gap-2.5">
-                    <div className="p-2.5 rounded-xl bg-surface-200/60 border border-white/[0.06]">
-                      <div className="text-[10px] text-slate-400">Lighthouse</div>
-                      <div className="text-base font-bold text-emerald-400 flex items-center gap-1">
-                        100/100
-                      </div>
-                      <div className="text-[9px] text-emerald-500/90 font-medium">Core Web Vitals</div>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-surface-200/60 border border-white/[0.06]">
-                      <div className="text-[10px] text-slate-400">Traffic (MoM)</div>
-                      <div className="text-base font-bold text-cyan-400 flex items-center gap-1">
-                        +148%
-                      </div>
-                      <div className="text-[9px] text-cyan-500/90 font-medium">SEO Optimized</div>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-surface-200/60 border border-white/[0.06]">
-                      <div className="text-[10px] text-slate-400">Avg Latency</div>
-                      <div className="text-base font-bold text-violet-400 flex items-center gap-1">
-                        28ms
-                      </div>
-                      <div className="text-[9px] text-violet-400/90 font-medium">Global Edge</div>
-                    </div>
-                  </div>
-
-                  {/* Mini Visual Chart Bar */}
-                  <div className="p-3 rounded-xl bg-surface-200/40 border border-white/[0.06]">
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-                      <span className="flex items-center gap-1.5 font-medium text-slate-300">
-                        <TrendingUp className="w-3.5 h-3.5 text-blue-400" />
-                        Organic Traffic Growth
-                      </span>
-                      <span className="text-emerald-400 font-mono text-[10px]">Optimal ↑</span>
-                    </div>
-                    <div className="h-14 flex items-end gap-1.5 pt-2">
-                      {[35, 45, 40, 60, 55, 75, 70, 85, 92, 100].map((val, i) => (
-                        <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                          <div
-                            className="w-full rounded-t-sm bg-gradient-to-t from-blue-600 to-cyan-400 opacity-80 hover:opacity-100 transition-opacity"
-                            style={{ height: `${val}%` }}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Floating Code Editor Element (Top-Right / Overlap) */}
-              <div className="absolute -top-6 -right-4 sm:-right-8 w-64 p-3 rounded-xl bg-[#090d16]/95 border border-indigo-500/30 shadow-xl backdrop-blur-xl hidden sm:block animate-float">
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/[0.08] text-[10px] text-slate-400">
-                  <span className="flex items-center gap-1.5 font-mono text-indigo-300">
-                    <Terminal className="w-3 h-3 text-indigo-400" />
-                    solutions.config.ts
+              <div className="flex flex-wrap items-center gap-2">
+                {STACK_ITEMS.map((item) => (
+                  <span
+                    key={item}
+                    className="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700"
+                  >
+                    {item}
                   </span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                </div>
-                <div className="font-mono text-[10px] leading-relaxed text-slate-300 space-y-0.5">
-                  <div>
-                    <span className="text-violet-400">const</span>{" "}
-                    <span className="text-blue-300">stack</span> = [
-                  </div>
-                  <div className="pl-3 text-cyan-300">&quot;Next.js&quot;, &quot;Mobile App&quot;,</div>
-                  <div className="pl-3 text-cyan-300">&quot;SEO Engine&quot;, &quot;Support&quot;</div>
-                  <div>];</div>
-                  <div className="pt-1">
-                    <span className="text-emerald-400">export default</span> ready;
-                  </div>
-                </div>
+                ))}
               </div>
-
-              {/* Floating Mobile Smartphone Element (Bottom-Right / Overlap) */}
-              <div className="absolute -bottom-8 -right-3 sm:-right-6 w-44 rounded-2xl bg-[#0B0F19]/95 border border-cyan-500/30 p-2.5 shadow-2xl backdrop-blur-xl hidden sm:block animate-float-delayed">
-                <div className="w-8 h-1 bg-slate-700 rounded-full mx-auto mb-2" />
-                <div className="rounded-xl bg-surface-200/80 p-2 border border-white/[0.06] text-center space-y-1.5">
-                  <div className="flex items-center justify-center gap-1 text-[10px] text-cyan-300 font-medium">
-                    <Activity className="w-3 h-3 text-cyan-400" />
-                    <span>Mobile App Ready</span>
-                  </div>
-                  <div className="text-[11px] font-bold text-white">iOS & Android</div>
-                  <div className="h-1 w-full bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-cyan-400 w-4/5" />
-                  </div>
-                  <div className="text-[9px] text-slate-400">Touch-Optimized UX</div>
-                </div>
-              </div>
-
-              {/* Performance Indicator Badge (Bottom-Left) */}
-              <div className="absolute -bottom-5 -left-3 sm:-left-6 px-3.5 py-2 rounded-xl bg-[#090d16]/95 border border-emerald-500/30 shadow-xl backdrop-blur-xl flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400">
-                  <Zap className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-[11px] font-semibold text-white">Lighthouse Performance</div>
-                  <div className="text-[10px] text-emerald-400 font-mono">100 / 100 Speed Score</div>
-                </div>
-              </div>
-            </div>
+            </motion.div>
           </div>
+
+          {/* Right Column: Clean Interactive Product Stage */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6 relative"
+            style={{ perspective: 1200 }}
+          >
+            <motion.div
+              ref={stageRef}
+              onMouseMove={handleStageMouseMove}
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={handleStageMouseLeave}
+              style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+              className="relative w-full"
+            >
+              {/* Soft Studio Rim Glow */}
+              <div className="absolute -inset-2 bg-gradient-to-br from-blue-200/50 via-transparent to-violet-200/50 rounded-3xl blur-2xl opacity-80 pointer-events-none" />
+
+              <div className="relative rounded-2xl bg-white border border-slate-200/90 shadow-2xl shadow-slate-200/80 overflow-hidden">
+                {/* Studio Top Bar */}
+                <div className="flex items-center justify-between gap-3 px-4 py-3 bg-slate-50 border-b border-slate-200/80">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[11px] font-mono text-slate-400 shrink-0">
+                      0{activeIndex + 1}
+                    </span>
+                    <span className="text-slate-300 shrink-0">/</span>
+                    <span className="text-xs font-mono text-slate-600 truncate">
+                      {currentProject.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                    </span>
+                  </div>
+
+                  {/* Preview vs Architecture Switch */}
+                  <div className="flex items-center gap-1 bg-slate-200/70 p-0.5 rounded-lg border border-slate-200 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("preview")}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                        viewMode === "preview"
+                          ? "bg-white text-slate-900 shadow-sm"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      <Eye className="w-3 h-3" />
+                      <span>Preview</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("architecture")}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                        viewMode === "architecture"
+                          ? "bg-white text-slate-900 shadow-sm"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      <Terminal className="w-3 h-3" />
+                      <span>Spec</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Main Stage Content */}
+                <div className="p-4 sm:p-5 bg-white">
+                  <AnimatePresence mode="wait">
+                    {viewMode === "preview" ? (
+                      <motion.div
+                        key={`preview-${currentProject.id}`}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.22 }}
+                        className="space-y-4"
+                      >
+                        <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group">
+                          <Image
+                            src={currentProject.image}
+                            alt={currentProject.title}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 580px"
+                            className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                            priority
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent" />
+
+                          <a
+                            href={currentProject.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white border border-slate-200 text-[11px] font-medium text-slate-900 shadow-sm backdrop-blur-md transition-colors"
+                          >
+                            <span>Live</span>
+                            <ArrowUpRight className="w-3 h-3" />
+                          </a>
+
+                          <div className="absolute bottom-3 left-3.5 right-3.5">
+                            <div className="text-[11px] font-mono text-cyan-300 mb-0.5">
+                              {currentProject.category}
+                            </div>
+                            <h2 className="text-sm sm:text-base font-semibold text-white truncate">
+                              {currentProject.title}
+                            </h2>
+                          </div>
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                          {currentProject.description}
+                        </p>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key={`spec-${currentProject.id}`}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.22 }}
+                        className="aspect-[16/10] w-full rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 flex flex-col justify-between overflow-y-auto"
+                      >
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+                            <div className="flex items-center gap-2">
+                              <Code2 className="w-4 h-4 text-blue-600" />
+                              <span className="text-xs font-mono text-slate-800 font-medium">
+                                {currentProject.id}.architecture
+                              </span>
+                            </div>
+                            <a
+                              href={currentProject.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[11px] font-mono text-blue-600 hover:text-blue-700"
+                            >
+                              <span>open</span>
+                              <ArrowUpRight className="w-3 h-3" />
+                            </a>
+                          </div>
+
+                          <div>
+                            <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2">
+                              Key Capabilities
+                            </div>
+                            <ul className="space-y-1.5">
+                              {currentProject.features.map((feat) => (
+                                <li
+                                  key={feat}
+                                  className="flex items-start gap-2 text-xs text-slate-700"
+                                >
+                                  <span className="text-blue-600 font-mono mt-0.5">→</span>
+                                  <span>{feat}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+
+                        <div className="pt-3 border-t border-slate-200">
+                          <div className="flex flex-wrap gap-1.5">
+                            {currentProject.technologies.map((tech) => (
+                              <span
+                                key={tech}
+                                className="px-2 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-mono text-slate-700"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Project Selector Rail */}
+                  <div className="mt-4 pt-3.5 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {projects.map((proj, idx) => {
+                      const isActive = idx === activeIndex;
+                      const shortName = proj.title.split("—")[0].trim();
+                      return (
+                        <button
+                          key={proj.id}
+                          type="button"
+                          onClick={() => setActiveIndex(idx)}
+                          className={`relative text-left px-2.5 py-2 rounded-lg border transition-all ${
+                            isActive
+                              ? "bg-blue-50/80 border-blue-500/40 text-slate-900 shadow-sm"
+                              : "bg-slate-50/80 border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                          }`}
+                        >
+                          <div className="text-[10px] font-mono text-slate-400">
+                            0{idx + 1}
+                          </div>
+                          <div className="text-xs font-medium truncate">{shortName}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
         </div>
       </div>
     </section>

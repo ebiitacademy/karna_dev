@@ -1,107 +1,146 @@
 "use client";
 
 import React from "react";
+import { motion } from "framer-motion";
 import { siteConfig } from "@/config/site";
 import {
   Code,
   Smartphone,
   Search,
-  Wrench,
-  CheckCircle2,
   ArrowRight,
   ShieldCheck,
   Zap,
+  Monitor,
 } from "lucide-react";
 
+const highlights = [
+  {
+    title: "Custom Web Development",
+    icon: Code,
+    desc: "Bespoke web applications built to scale with clean architecture.",
+  },
+  {
+    title: "Full-Stack Applications",
+    icon: Zap,
+    desc: "End-to-end frontend interfaces and robust backend APIs.",
+  },
+  {
+    title: "Responsive Interfaces",
+    icon: Monitor,
+    desc: "Mobile-first layouts engineered for every screen size.",
+  },
+  {
+    title: "Mobile App Solutions",
+    icon: Smartphone,
+    desc: "Intuitive mobile apps built for Android and iOS devices.",
+  },
+  {
+    title: "Technical SEO",
+    icon: Search,
+    desc: "Core Web Vitals, schema, and search architecture built in.",
+  },
+  {
+    title: "Long-Term Support",
+    icon: ShieldCheck,
+    desc: "Ongoing maintenance, updates, and reliable monitoring.",
+  },
+];
+
 export function About() {
-  const highlights = [
-    { title: "Custom Web Development", icon: Code, desc: "Bespoke web applications built to scale with clean architecture." },
-    { title: "Full-Stack Application Development", icon: Zap, desc: "End-to-end frontend interfaces and robust backend APIs." },
-    { title: "Responsive Website Development", icon: Smartphone, desc: "Mobile-first layouts ensuring flawless viewing on any device." },
-    { title: "Mobile Application Solutions", icon: Smartphone, desc: "Intuitive mobile apps engineered for Android and iOS devices." },
-    { title: "Search Engine Optimization", icon: Search, desc: "Technical SEO audits, speed optimizations, and keyword strategies." },
-    { title: "Long-Term Website Support", icon: ShieldCheck, desc: "Ongoing maintenance, bug fixing, updates, and 24/7 uptime monitoring." },
-  ];
-
   return (
-    <section id="about" className="py-24 relative overflow-hidden bg-surface-50/50">
+    <section id="about" className="py-24 relative overflow-hidden bg-slate-50/70 border-y border-slate-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-3">
-            About Me
+        {/* Editorial Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="max-w-3xl mb-14"
+        >
+          <div className="text-xs font-mono uppercase tracking-widest text-blue-600 mb-3">
+            01 / About
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4">
-            Turning Ideas Into <span className="gradient-text-accent">Digital Experiences</span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight mb-4">
+            Turning ambitious ideas into{" "}
+            <span className="gradient-text-accent">production software.</span>
           </h2>
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
-            I am a full-stack developer, mobile solutions builder, and technical SEO specialist dedicated to transforming ambitious ideas into secure, high-conversion digital realities.
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+            I&apos;m a full-stack developer, mobile builder, and technical SEO specialist focused on
+            shipping fast, reliable digital products that drive real business growth.
           </p>
-        </div>
+        </motion.div>
 
-        {/* Narrative & Focus Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-16">
-          {/* Left: Detailed Story */}
-          <div className="lg:col-span-7 space-y-6 text-slate-300 text-base leading-relaxed">
-            <div className="p-6 rounded-2xl bg-surface-100/60 border border-white/[0.08] backdrop-blur-md">
-              <h3 className="text-xl font-bold text-white mb-3">
-                Crafting High-Performance Products for Growth
+        {/* Bento Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* Left: Narrative + Metrics Bento Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.55 }}
+            className="lg:col-span-7 rounded-2xl bg-white border border-slate-200/90 shadow-sm p-7 sm:p-9 flex flex-col justify-between"
+          >
+            <div className="space-y-5">
+              <h3 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
+                Engineering with product-first precision
               </h3>
-              <p className="mb-4">
-                In today&apos;s digital-first market, a great website or mobile app must do more than look attractive—it needs to load instantly, rank competitively on search engines, and convert visitors into loyal customers.
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                A modern website or mobile app has to do more than look polished—it needs to load
+                instantly, rank competitively on search engines, and guide users smoothly to action.
               </p>
-              <p>
-                As a versatile developer and digital solutions partner, I specialize in the complete software development lifecycle: from drafting intuitive UI/UX architectures to engineering full-stack web platforms, publishing cross-platform mobile apps, and running continuous technical SEO optimization and monthly maintenance.
+              <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                I handle the complete product lifecycle: UI/UX architecture, full-stack web
+                engineering, cross-platform mobile apps, technical SEO, and long-term maintenance.
               </p>
             </div>
 
-            {/* Editable Stats Placeholders (Strictly complying with prompt instructions) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {siteConfig.developer.statsPlaceholders.map((stat, i) => (
-                <div
-                  key={i}
-                  className="p-4 rounded-xl bg-surface-100/50 border border-white/[0.06] text-center hover:border-blue-500/30 transition-colors"
-                >
-                  <div className="text-2xl sm:text-3xl font-extrabold gradient-text-accent mb-1">
-                    {stat.value}
+            <div className="mt-8 pt-7 border-t border-slate-200 space-y-6">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {siteConfig.developer.statsPlaceholders.map((stat, i) => (
+                  <div key={i} className="space-y-1">
+                    <div className="text-2xl sm:text-3xl font-bold gradient-text-accent tracking-tight">
+                      {stat.value}
+                    </div>
+                    <div className="text-xs font-semibold text-slate-900">{stat.label}</div>
+                    <div className="text-[11px] text-slate-500">{stat.sub}</div>
                   </div>
-                  <div className="text-xs font-semibold text-white mb-0.5">{stat.label}</div>
-                  <div className="text-[10px] text-slate-400">{stat.sub}</div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
 
-            <div className="pt-2">
-              <a
-                href="#contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-blue-600/25 hover:shadow-blue-500/35 hover:-translate-y-0.5"
-              >
-                <span>Let&apos;s Discuss Your Project</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
+              <div>
+                <a
+                  href="#contact"
+                  className="group inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+                >
+                  <span>Let&apos;s discuss your project</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </a>
+              </div>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Right: Key Pillars */}
-          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+          {/* Right: Capability Tiles */}
+          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
             {highlights.map((item, index) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={index}
-                  className="flex items-start gap-3.5 p-4 rounded-xl bg-surface-100/40 border border-white/[0.06] hover:border-white/[0.12] hover:bg-surface-100/70 transition-all duration-200"
+                <motion.div
+                  key={item.title}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.4, delay: index * 0.05 }}
+                  className="group flex items-start gap-3.5 p-4 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:shadow-sm transition-all duration-200"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0 mt-0.5">
+                  <div className="w-9 h-9 rounded-lg bg-blue-50 border border-blue-200/70 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors shrink-0 mt-0.5">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-white mb-0.5 flex items-center gap-1.5">
-                      <span>{item.title}</span>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    </h4>
-                    <p className="text-xs text-slate-400 leading-normal">{item.desc}</p>
+                    <h4 className="text-sm font-semibold text-slate-900 mb-0.5">{item.title}</h4>
+                    <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>

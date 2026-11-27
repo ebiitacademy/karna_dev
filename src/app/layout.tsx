@@ -3,7 +3,7 @@ import "./globals.css";
 import { siteConfig } from "@/config/site";
 
 export const viewport: Viewport = {
-  themeColor: "#030712",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -132,14 +132,14 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="dark scroll-smooth">
+    <html lang="en" className="scroll-smooth">
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="font-sans antialiased bg-[#030712] text-slate-100 min-h-screen selection:bg-indigo-500/30 selection:text-white">
+      <body className="font-sans antialiased bg-white text-slate-900 min-h-screen selection:bg-blue-500/20 selection:text-slate-900">
         {children}
       </body>
     </html>

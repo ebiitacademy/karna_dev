@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { siteConfig } from "@/config/site";
 import {
   Mail,
-  Phone,
   MessageCircle,
   Github,
   Linkedin,
@@ -13,7 +13,7 @@ import {
   AlertCircle,
   Loader2,
   Clock,
-  Sparkles,
+  ArrowUpRight,
 } from "lucide-react";
 
 export function Contact() {
@@ -29,6 +29,51 @@ export function Contact() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [serverMessage, setServerMessage] = useState("");
+
+  useEffect(() => {
+    const planMap: Record<string, { service: string; budget: string }> = {
+      "Website Development": {
+        service: "Web Development",
+        budget: "₹12,000 - ₹25,000",
+      },
+      "Business Website": {
+        service: "Web Development",
+        budget: "₹25,000 - ₹50,000",
+      },
+      "Custom Web Application": {
+        service: "Full-Stack Custom Project",
+        budget: "₹50,000 - ₹75,000",
+      },
+      "Mobile App Development": {
+        service: "Mobile App Development",
+        budget: "₹75,000+",
+      },
+      "SEO Services": {
+        service: "SEO Optimization",
+        budget: "₹2,500 - ₹8,000/mo",
+      },
+      "Website Maintenance": {
+        service: "Website Maintenance",
+        budget: "₹2,500 - ₹8,000/mo",
+      },
+    };
+
+    const handlePlanSelect = (event: Event) => {
+      const customEvent = event as CustomEvent<{ planName?: string }>;
+      const planName = customEvent.detail?.planName;
+      if (!planName || !planMap[planName]) return;
+
+      const mapped = planMap[planName];
+      setFormData((prev) => ({
+        ...prev,
+        service: mapped.service,
+        budget: mapped.budget,
+      }));
+    };
+
+    window.addEventListener("select-pricing-plan", handlePlanSelect);
+    return () => window.removeEventListener("select-pricing-plan", handlePlanSelect);
+  }, []);
 
   const validate = () => {
     const errs: Record<string, string> = {};
@@ -83,134 +128,145 @@ export function Contact() {
     }
   };
 
-  // Pre-filled WhatsApp link
   const waText = encodeURIComponent(
     `Hello ${siteConfig.developer.name}, I am interested in discussing a project for ${formData.service || "Web/Mobile Development"}.`
   );
   const waUrl = `https://wa.me/${siteConfig.developer.whatsapp.replace(/[^0-9]/g, "")}?text=${waText}`;
 
   return (
-    <section id="contact" className="py-24 relative overflow-hidden bg-surface-50/50">
-      {/* Background ambient orbs */}
-      <div className="absolute top-1/3 left-10 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-96 h-96 bg-violet-600/10 rounded-full blur-3xl pointer-events-none" />
-
+    <section id="contact" className="py-24 relative overflow-hidden bg-slate-50/70 border-t border-slate-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Start a Project</span>
+        {/* Editorial Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="max-w-2xl mb-14"
+        >
+          <div className="text-xs font-mono uppercase tracking-widest text-blue-600 mb-3">
+            09 / Contact
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4">
-            Have a Project <span className="gradient-text-accent">in Mind?</span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight mb-3">
+            Have a project <span className="gradient-text-accent">in mind?</span>
           </h2>
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
-            Let&apos;s discuss your ideas and build something amazing together.
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+            Share your goals and timeline, or reach out directly for a quick conversation.
           </p>
-        </div>
+        </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column: Direct Contacts & Channels */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="p-8 rounded-2xl bg-surface-100/70 border border-white/[0.08] backdrop-blur-xl">
-              <h3 className="text-xl font-bold text-white mb-3">
-                Let&apos;s Connect Directly
-              </h3>
-              <p className="text-sm text-slate-300 leading-relaxed mb-6">
-                Prefer an immediate conversation? Reach out directly via WhatsApp or email to discuss timelines, specifications, and custom quotations.
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Column: Direct Channels */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-5 space-y-6"
+          >
+            <div className="p-7 sm:p-8 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Direct channels</h3>
+              <p className="text-sm text-slate-600 leading-relaxed mb-6">
+                Prefer a direct chat? Message on WhatsApp or send an email to discuss scope,
+                timelines, and estimates.
               </p>
 
-              <div className="space-y-4">
-                {/* WhatsApp Direct CTA */}
+              <div className="space-y-3.5">
                 <a
                   href={waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-4 p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30 hover:border-emerald-500/60 hover:bg-emerald-950/50 transition-all duration-200 group"
+                  className="flex items-center justify-between gap-4 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50 transition-all group"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <MessageCircle className="w-5 h-5" />
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                      <MessageCircle className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs text-emerald-700 font-medium">WhatsApp</div>
+                      <div className="text-sm font-semibold text-slate-900">
+                        {siteConfig.developer.whatsappDisplay}
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-xs font-medium text-emerald-300">Quick Chat on WhatsApp</div>
-                    <div className="text-sm font-bold text-white">{siteConfig.developer.whatsappDisplay}</div>
-                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-emerald-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </a>
 
-                {/* Email Direct */}
                 <a
                   href={`mailto:${siteConfig.developer.email}`}
-                  className="flex items-center gap-4 p-4 rounded-xl bg-surface-200/40 border border-white/[0.06] hover:border-blue-500/30 hover:bg-surface-200/70 transition-all duration-200 group"
+                  className="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 transition-all group"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <Mail className="w-5 h-5" />
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                      <Mail className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs text-slate-500">Email</div>
+                      <div className="text-sm font-semibold text-slate-900 truncate">
+                        {siteConfig.developer.email}
+                      </div>
+                    </div>
                   </div>
-                  <div className="truncate">
-                    <div className="text-xs font-medium text-slate-400">Direct Email</div>
-                    <div className="text-sm font-bold text-white truncate">{siteConfig.developer.email}</div>
-                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 shrink-0 transition-colors" />
                 </a>
               </div>
 
-              {/* Social Profiles Placeholders */}
-              <div className="mt-8 pt-6 border-t border-white/[0.08]">
-                <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">
-                  Professional Profiles:
+              <div className="mt-7 pt-6 border-t border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <Clock className="w-4 h-4 text-blue-600 shrink-0" />
+                  <span>Replies within 12–24 hours</span>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <a
                     href={siteConfig.developer.socials.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-3 rounded-xl bg-surface-200/60 border border-white/[0.08] text-slate-300 hover:text-white hover:border-white/20 transition-all"
+                    className="p-2.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
                     aria-label="GitHub Profile"
                   >
-                    <Github className="w-5 h-5" />
+                    <Github className="w-4 h-4" />
                   </a>
                   <a
                     href={siteConfig.developer.socials.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-3 rounded-xl bg-surface-200/60 border border-white/[0.08] text-slate-300 hover:text-white hover:border-white/20 transition-all"
+                    className="p-2.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors"
                     aria-label="LinkedIn Profile"
                   >
-                    <Linkedin className="w-5 h-5" />
+                    <Linkedin className="w-4 h-4" />
                   </a>
                 </div>
               </div>
-
-              {/* SLA Response Promise */}
-              <div className="mt-6 flex items-center gap-2 text-xs text-slate-400">
-                <Clock className="w-4 h-4 text-cyan-400 shrink-0" />
-                <span>Typical response time: Within 12-24 hours</span>
-              </div>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Right Column: Functional Inquiry Form */}
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl bg-surface-100/80 border border-white/[0.08] p-8 backdrop-blur-xl shadow-2xl">
-              <h3 className="text-2xl font-bold text-white mb-2">
-                Send Project Brief
-              </h3>
-              <p className="text-sm text-slate-400 mb-6">
-                Fill in the details below to receive a tailored timeline and quotation.
+          {/* Right Column: Project Brief Form */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.5, delay: 0.08 }}
+            className="lg:col-span-7"
+          >
+            <div className="rounded-2xl bg-white border border-slate-200/90 p-7 sm:p-8 shadow-lg shadow-slate-200/60">
+              <h3 className="text-xl font-bold text-slate-900 mb-1.5">Send a project brief</h3>
+              <p className="text-sm text-slate-600 mb-6">
+                Fill in the details below to receive a tailored timeline and quote.
               </p>
 
               {status === "success" && (
-                <div className="mb-6 p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-sm flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-semibold">Message Sent Successfully!</div>
+                    <div className="font-semibold">Message Sent Successfully</div>
                     <div>{serverMessage}</div>
                   </div>
                 </div>
               )}
 
               {status === "error" && (
-                <div className="mb-6 p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300 text-sm flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
                   <div>
                     <div className="font-semibold">Submission Issue</div>
                     <div>{serverMessage}</div>
@@ -218,12 +274,14 @@ export function Contact() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                {/* Name & Email Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="name" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                      Your Name <span className="text-rose-400">*</span>
+                    <label
+                      htmlFor="name"
+                      className="block text-xs font-mono text-slate-600 uppercase tracking-wider mb-1.5"
+                    >
+                      Your Name <span className="text-rose-500">*</span>
                     </label>
                     <input
                       id="name"
@@ -234,16 +292,19 @@ export function Contact() {
                         setFormData({ ...formData, name: e.target.value });
                         if (errors.name) setErrors({ ...errors, name: "" });
                       }}
-                      className={`w-full px-4 py-3 rounded-xl bg-surface-200/50 border text-white text-sm placeholder-slate-500 focus:outline-none transition-colors ${
-                        errors.name ? "border-rose-500" : "border-white/[0.08] focus:border-blue-500"
+                      className={`w-full px-4 py-3 rounded-xl bg-slate-50 border text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:bg-white transition-colors ${
+                        errors.name ? "border-rose-500" : "border-slate-200 focus:border-blue-500"
                       }`}
                     />
-                    {errors.name && <p className="text-xs text-rose-400 mt-1">{errors.name}</p>}
+                    {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
                   </div>
 
                   <div>
-                    <label htmlFor="email" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                      Email Address <span className="text-rose-400">*</span>
+                    <label
+                      htmlFor="email"
+                      className="block text-xs font-mono text-slate-600 uppercase tracking-wider mb-1.5"
+                    >
+                      Email Address <span className="text-rose-500">*</span>
                     </label>
                     <input
                       id="email"
@@ -254,19 +315,23 @@ export function Contact() {
                         setFormData({ ...formData, email: e.target.value });
                         if (errors.email) setErrors({ ...errors, email: "" });
                       }}
-                      className={`w-full px-4 py-3 rounded-xl bg-surface-200/50 border text-white text-sm placeholder-slate-500 focus:outline-none transition-colors ${
-                        errors.email ? "border-rose-500" : "border-white/[0.08] focus:border-blue-500"
+                      className={`w-full px-4 py-3 rounded-xl bg-slate-50 border text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:bg-white transition-colors ${
+                        errors.email
+                          ? "border-rose-500"
+                          : "border-slate-200 focus:border-blue-500"
                       }`}
                     />
-                    {errors.email && <p className="text-xs text-rose-400 mt-1">{errors.email}</p>}
+                    {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
                   </div>
                 </div>
 
-                {/* Phone & Service Required Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="phone" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                      Phone / WhatsApp (Optional)
+                    <label
+                      htmlFor="phone"
+                      className="block text-xs font-mono text-slate-600 uppercase tracking-wider mb-1.5"
+                    >
+                      Phone / WhatsApp
                     </label>
                     <input
                       id="phone"
@@ -274,19 +339,22 @@ export function Contact() {
                       placeholder="e.g. +91 98765 43210"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-surface-200/50 border border-white/[0.08] text-white text-sm placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                      className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500 transition-colors"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="service" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                    <label
+                      htmlFor="service"
+                      className="block text-xs font-mono text-slate-600 uppercase tracking-wider mb-1.5"
+                    >
                       Service Required
                     </label>
                     <select
                       id="service"
                       value={formData.service}
                       onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-surface-200/90 border border-white/[0.08] text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
+                      className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:bg-white focus:border-blue-500 transition-colors"
                     >
                       <option value="Web Development">Web Development</option>
                       <option value="Mobile App Development">Mobile App Development</option>
@@ -297,29 +365,43 @@ export function Contact() {
                   </div>
                 </div>
 
-                {/* Budget Range */}
                 <div>
-                  <label htmlFor="budget" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                    Estimated Budget Range (INR)
+                  <label
+                    htmlFor="budget"
+                    className="block text-xs font-mono text-slate-600 uppercase tracking-wider mb-1.5"
+                  >
+                    Estimated Budget (INR)
                   </label>
                   <select
                     id="budget"
                     value={formData.budget}
                     onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-surface-200/90 border border-white/[0.08] text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
+                    className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:bg-white focus:border-blue-500 transition-colors"
                   >
-                    <option value="₹12,000 - ₹25,000">₹12,000 - ₹25,000 (Website Development)</option>
-                    <option value="₹25,000 - ₹50,000">₹25,000 - ₹50,000 (Business Website & SEO)</option>
-                    <option value="₹50,000 - ₹75,000">₹50,000 - ₹75,000 (Custom Web App)</option>
-                    <option value="₹75,000+">₹75,000+ (Mobile App / Enterprise Solution)</option>
-                    <option value="₹2,500 - ₹8,000/mo">₹2,500 - ₹8,000 / month (Maintenance & SEO Retainer)</option>
+                    <option value="₹12,000 - ₹25,000">
+                      ₹12,000 - ₹25,000 (Website Development)
+                    </option>
+                    <option value="₹25,000 - ₹50,000">
+                      ₹25,000 - ₹50,000 (Business Website &amp; SEO)
+                    </option>
+                    <option value="₹50,000 - ₹75,000">
+                      ₹50,000 - ₹75,000 (Custom Web App)
+                    </option>
+                    <option value="₹75,000+">
+                      ₹75,000+ (Mobile App / Enterprise Solution)
+                    </option>
+                    <option value="₹2,500 - ₹8,000/mo">
+                      ₹2,500 - ₹8,000 / month (Maintenance &amp; SEO Retainer)
+                    </option>
                   </select>
                 </div>
 
-                {/* Project Description */}
                 <div>
-                  <label htmlFor="description" className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                    Project Description <span className="text-rose-400">*</span>
+                  <label
+                    htmlFor="description"
+                    className="block text-xs font-mono text-slate-600 uppercase tracking-wider mb-1.5"
+                  >
+                    Project Description <span className="text-rose-500">*</span>
                   </label>
                   <textarea
                     id="description"
@@ -330,34 +412,37 @@ export function Contact() {
                       setFormData({ ...formData, description: e.target.value });
                       if (errors.description) setErrors({ ...errors, description: "" });
                     }}
-                    className={`w-full px-4 py-3 rounded-xl bg-surface-200/50 border text-white text-sm placeholder-slate-500 focus:outline-none transition-colors ${
-                      errors.description ? "border-rose-500" : "border-white/[0.08] focus:border-blue-500"
+                    className={`w-full px-4 py-3 rounded-xl bg-slate-50 border text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:bg-white transition-colors ${
+                      errors.description
+                        ? "border-rose-500"
+                        : "border-slate-200 focus:border-blue-500"
                     }`}
                   />
-                  {errors.description && <p className="text-xs text-rose-400 mt-1">{errors.description}</p>}
+                  {errors.description && (
+                    <p className="text-xs text-rose-600 mt-1">{errors.description}</p>
+                  )}
                 </div>
 
-                {/* Submit Button */}
                 <button
                   type="submit"
                   disabled={status === "submitting"}
-                  className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 text-base font-semibold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 rounded-xl shadow-xl shadow-blue-600/30 hover:shadow-blue-500/40 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed border border-white/10"
+                  className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 rounded-xl shadow-lg shadow-blue-600/20 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {status === "submitting" ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      <span>Sending Your Inquiry...</span>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Sending Inquiry...</span>
                     </>
                   ) : (
                     <>
-                      <Send className="w-5 h-5" />
+                      <Send className="w-4 h-4" />
                       <span>Send Project Inquiry</span>
                     </>
                   )}
                 </button>
               </form>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

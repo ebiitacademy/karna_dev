@@ -1,78 +1,78 @@
 "use client";
 
 import React from "react";
+import { motion } from "framer-motion";
 import { siteConfig } from "@/config/site";
-import {
+import { Compass, Layers, Code, Rocket } from "lucide-react";
+
+const iconMap: Record<string, React.ElementType> = {
   Compass,
   Layers,
   Code,
   Rocket,
-  ArrowRight,
-  GitCommit,
-} from "lucide-react";
+};
 
 export function WorkProcess() {
-  const iconMap: Record<string, React.ElementType> = {
-    Compass,
-    Layers,
-    Code,
-    Rocket,
-  };
-
   return (
-    <section className="py-24 relative overflow-hidden">
+    <section className="py-24 relative overflow-hidden bg-slate-50/70 border-y border-slate-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs font-semibold uppercase tracking-wider mb-3">
-            <GitCommit className="w-3.5 h-3.5" />
-            <span>Structured Execution</span>
+        {/* Editorial Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14"
+        >
+          <div>
+            <div className="text-xs font-mono uppercase tracking-widest text-violet-600 mb-3">
+              07 / Process
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight">
+              From idea to <span className="gradient-text-accent">launch.</span>
+            </h2>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4">
-            How We Work <span className="gradient-text-accent">Together</span>
-          </h2>
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
-            A battle-tested four-step delivery process engineered to bring predictability, transparency, and top-tier quality to every engagement.
+          <p className="text-sm sm:text-base text-slate-600 max-w-md leading-relaxed">
+            A clear four-step workflow designed for predictable milestones, clean code, and
+            zero surprises.
           </p>
-        </div>
+        </motion.div>
 
-        {/* 4 Steps Flow */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
-          {siteConfig.process.map((stepItem, index) => {
-            const Icon = iconMap[stepItem.icon] || Compass;
-            return (
-              <div
-                key={index}
-                className="relative rounded-2xl bg-surface-100/60 border border-white/[0.08] p-7 backdrop-blur-md hover:border-violet-500/40 hover:bg-surface-100/90 transition-all duration-300 flex flex-col justify-between group"
-              >
-                <div>
-                  {/* Step Number Badge */}
+        {/* Connected Timeline Grid */}
+        <div className="relative">
+          <div className="hidden lg:block absolute top-11 left-[12%] right-[12%] h-px bg-gradient-to-r from-blue-300 via-violet-300 to-cyan-300 pointer-events-none" />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+            {siteConfig.process.map((stepItem, index) => {
+              const Icon = iconMap[stepItem.icon] || Compass;
+              return (
+                <motion.div
+                  key={stepItem.step}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.45, delay: index * 0.08 }}
+                  className="group relative rounded-2xl bg-white border border-slate-200/90 p-6 sm:p-7 shadow-sm hover:shadow-md hover:border-violet-300 transition-all"
+                >
                   <div className="flex items-center justify-between mb-6">
-                    <span className="font-mono text-3xl font-extrabold gradient-text-accent">
-                      {stepItem.step}
-                    </span>
-                    <div className="w-10 h-10 rounded-xl bg-violet-600/20 border border-violet-500/30 flex items-center justify-center text-violet-400 group-hover:scale-110 transition-transform duration-300">
+                    <div className="w-10 h-10 rounded-xl bg-violet-50 border border-violet-200 flex items-center justify-center text-violet-600 group-hover:bg-violet-600 group-hover:text-white transition-colors">
                       <Icon className="w-5 h-5" />
                     </div>
+                    <span className="font-mono text-2xl font-bold text-slate-300 group-hover:text-violet-600 transition-colors">
+                      {stepItem.step}
+                    </span>
                   </div>
 
-                  <h3 className="text-xl font-bold text-white mb-2.5 group-hover:text-violet-300 transition-colors">
+                  <h3 className="text-lg font-bold text-slate-900 mb-2 group-hover:text-violet-700 transition-colors">
                     {stepItem.title}
                   </h3>
-
-                  <p className="text-sm text-slate-300 leading-relaxed">
+                  <p className="text-sm text-slate-600 leading-relaxed">
                     {stepItem.description}
                   </p>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-white/[0.06] flex items-center gap-1.5 text-xs text-slate-400 font-mono">
-                  <span>Phase {stepItem.step}</span>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-emerald-400">Milestone Driven</span>
-                </div>
-              </div>
-            );
-          })}
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

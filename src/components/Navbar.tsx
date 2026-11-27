@@ -46,7 +46,7 @@ export function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? "bg-[#030712]/80 backdrop-blur-md border-b border-white/[0.08] shadow-lg shadow-black/30 py-3.5"
+          ? "bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm py-3.5"
           : "bg-transparent py-5"
       }`}
     >
@@ -58,21 +58,21 @@ export function Navbar() {
             className="flex items-center gap-2.5 group focus:outline-none"
             aria-label="Home"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center font-bold text-white text-lg shadow-lg shadow-blue-500/20 group-hover:scale-105 group-hover:shadow-blue-500/40 transition-all duration-300 border border-white/20">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center font-bold text-white text-lg shadow-md shadow-blue-500/20 group-hover:scale-105 transition-all duration-300">
               {siteConfig.developer.initials}
             </div>
             <div className="flex flex-col">
-              <span className="font-semibold text-slate-100 tracking-tight text-base group-hover:text-blue-400 transition-colors">
+              <span className="font-semibold text-slate-900 tracking-tight text-base group-hover:text-blue-600 transition-colors">
                 {siteConfig.developer.name}
               </span>
-              <span className="text-[11px] text-slate-400 tracking-wider uppercase font-medium">
+              <span className="text-[11px] text-slate-500 tracking-wider uppercase font-medium">
                 Portfolio
               </span>
             </div>
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1 bg-surface-100/60 border border-white/[0.08] rounded-full px-4 py-1.5 backdrop-blur-md shadow-inner shadow-white/[0.02]">
+          <nav className="hidden md:flex items-center gap-1 bg-slate-100/85 border border-slate-200/80 rounded-full px-2 py-1.5 backdrop-blur-md">
             {navLinks.map((link) => {
               const isActive = activeSection === link.href.substring(1);
               return (
@@ -81,8 +81,8 @@ export function Navbar() {
                   href={link.href}
                   className={`px-4 py-1.5 text-sm font-medium rounded-full transition-all duration-200 ${
                     isActive
-                      ? "text-white bg-blue-600/30 border border-blue-500/30 shadow-sm shadow-blue-500/20"
-                      : "text-slate-300 hover:text-white hover:bg-white/[0.05]"
+                      ? "text-slate-900 bg-white border border-slate-200/80 shadow-sm"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                   }`}
                 >
                   {link.name}
@@ -91,15 +91,15 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Hire Me CTA & Actions */}
+          {/* Hire Me CTA */}
           <div className="hidden md:flex items-center gap-3">
             <a
               href="#contact"
-              className="relative inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 bg-gradient-to-r from-blue-600 to-violet-600 rounded-xl hover:from-blue-500 hover:to-violet-500 shadow-md shadow-blue-600/25 hover:shadow-lg hover:shadow-blue-500/35 hover:-translate-y-0.5 active:translate-y-0 border border-white/10"
+              className="relative inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 bg-gradient-to-r from-blue-600 to-violet-600 rounded-xl hover:from-blue-500 hover:to-violet-500 shadow-md shadow-blue-600/20 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5 active:translate-y-0"
             >
-              <Sparkles className="w-4 h-4 text-cyan-300 animate-pulse" />
+              <Sparkles className="w-4 h-4 text-cyan-200" />
               <span>Hire Me</span>
-              <ArrowUpRight className="w-4 h-4 text-slate-200" />
+              <ArrowUpRight className="w-4 h-4 text-white/90" />
             </a>
           </div>
 
@@ -107,7 +107,7 @@ export function Navbar() {
           <div className="flex md:hidden items-center">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 rounded-xl bg-surface-100/80 border border-white/10 text-slate-300 hover:text-white focus:outline-none"
+              className="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 shadow-sm focus:outline-none"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -119,26 +119,26 @@ export function Navbar() {
 
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-x-0 top-[65px] p-4 bg-[#030712]/95 backdrop-blur-2xl border-b border-white/10 shadow-2xl transition-all duration-300">
-          <div className="flex flex-col space-y-2">
+        <div className="md:hidden fixed inset-x-0 top-[65px] p-4 bg-white/95 backdrop-blur-2xl border-b border-slate-200 shadow-xl transition-all duration-300">
+          <div className="flex flex-col space-y-1.5">
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-3 rounded-lg text-base font-medium text-slate-200 hover:text-white hover:bg-white/[0.06] transition-colors flex items-center justify-between"
+                className="px-4 py-3 rounded-lg text-base font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center justify-between"
               >
                 <span>{link.name}</span>
-                <span className="text-xs text-slate-500">→</span>
+                <span className="text-xs text-slate-400">→</span>
               </a>
             ))}
-            <div className="pt-3 border-t border-white/10">
+            <div className="pt-3 border-t border-slate-200">
               <a
                 href="#contact"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-violet-600 rounded-xl shadow-lg shadow-blue-600/25"
+                className="w-full flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-violet-600 rounded-xl shadow-md shadow-blue-600/20"
               >
-                <Sparkles className="w-4 h-4 text-cyan-300" />
+                <Sparkles className="w-4 h-4 text-cyan-200" />
                 <span>Hire Me for Projects</span>
               </a>
             </div>
