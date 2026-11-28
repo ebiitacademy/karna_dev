@@ -36,7 +36,7 @@ export interface ServiceItem {
 export const siteConfig = {
   // Developer Information (Fully Editable)
   developer: {
-    name: "Aman", // Editable Name
+    name: "Karna", // Editable Name
     title: "Full-Stack Developer & Digital Solutions Expert",
     initials: "AP",
     tagline: "Building Powerful Websites & Mobile Apps That Grow Your Business",
