@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
-
+import { Analytics } from "@vercel/analytics/next";
 export const viewport: Viewport = {
   themeColor: "#ffffff",
   width: "device-width",
@@ -141,6 +141,7 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased bg-white text-slate-900 min-h-screen selection:bg-blue-500/20 selection:text-slate-900">
         {children}
+        <Analytics />
       </body>
     </html>
   );
