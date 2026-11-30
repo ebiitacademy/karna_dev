@@ -110,15 +110,6 @@ export function Footer() {
               >
                 {siteConfig.developer.email}
               </a>
-              <a
-                href={`https://wa.me/${siteConfig.developer.whatsapp.replace(/[^0-9]/g, "")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-slate-700 hover:text-emerald-600 transition-colors block"
-              >
-                {siteConfig.developer.whatsappDisplay}{" "}
-                <span className="text-[11px] font-mono text-emerald-600">(WhatsApp Preferred)</span>
-              </a>
               <div className="pt-1">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-mono border border-emerald-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />

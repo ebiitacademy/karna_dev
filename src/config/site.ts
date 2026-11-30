@@ -60,8 +60,6 @@ export const siteConfig = {
     ],
     location: "India & Global Remote", // Editable location
     email: "services@signztech.com",
-    whatsapp: "+919344547615",
-    whatsappDisplay: "+91 93445 47615",
     socials: {
       github: "https://github.com/developer-portfolio", // Editable placeholder
       linkedin: "https://linkedin.com/in/developer-portfolio", // Editable placeholder

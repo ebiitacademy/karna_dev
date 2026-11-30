@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { siteConfig } from "@/config/site";
 import {
   Mail,
-  MessageCircle,
   Github,
   Linkedin,
   Send,
@@ -124,14 +123,9 @@ export function Contact() {
       }
     } catch {
       setStatus("error");
-      setServerMessage("Network error occurred. Please try WhatsApp or email instead.");
+      setServerMessage("Network error occurred. Please try email instead.");
     }
   };
-
-  const waText = encodeURIComponent(
-    `Hello ${siteConfig.developer.name}, I am interested in discussing a project for ${formData.service || "Web/Mobile Development"}.`
-  );
-  const waUrl = `https://wa.me/${siteConfig.developer.whatsapp.replace(/[^0-9]/g, "")}?text=${waText}`;
 
   return (
     <section id="contact" className="py-24 relative overflow-hidden bg-white">
@@ -167,36 +161,11 @@ export function Contact() {
             <div className="p-7 sm:p-8 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
               <h3 className="text-xl font-bold text-slate-900 mb-2">Direct channels</h3>
               <p className="text-sm text-slate-600 leading-relaxed mb-6">
-                Prefer a direct chat? Message on WhatsApp or send an email to discuss scope,
+                Prefer a direct message? Send an email to discuss scope,
                 timelines, and estimates.
               </p>
 
               <div className="space-y-3.5">
-                <a
-                  href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-4 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50 transition-all group"
-                >
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                      <MessageCircle className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs text-emerald-700 font-medium">WhatsApp</span>
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-[10px] font-mono font-medium text-emerald-800">
-                          Preferred
-                        </span>
-                      </div>
-                      <div className="text-sm font-semibold text-slate-900">
-                        {siteConfig.developer.whatsappDisplay}
-                      </div>
-                    </div>
-                  </div>
-                  <ArrowUpRight className="w-4 h-4 text-emerald-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </a>
-
                 <a
                   href={`mailto:${siteConfig.developer.email}`}
                   className="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 transition-all group"
