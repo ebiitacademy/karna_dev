@@ -59,9 +59,9 @@ export const siteConfig = {
       { label: "Response Window", value: "< 24h", sub: "Dedicated communication" },
     ],
     location: "India & Global Remote", // Editable location
-    email: "contact@developerportfolio.dev", // Editable placeholder
-    whatsapp: "+919876543210", // Editable placeholder phone (Format: +[CountryCode][Number] for wa.me)
-    whatsappDisplay: "+91 (987) 654-3210",
+    email: "services@signztech.com",
+    whatsapp: "+919344547615",
+    whatsappDisplay: "+91 93445 47615",
     socials: {
       github: "https://github.com/developer-portfolio", // Editable placeholder
       linkedin: "https://linkedin.com/in/developer-portfolio", // Editable placeholder

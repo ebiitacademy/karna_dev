@@ -134,7 +134,7 @@ export function Contact() {
   const waUrl = `https://wa.me/${siteConfig.developer.whatsapp.replace(/[^0-9]/g, "")}?text=${waText}`;
 
   return (
-    <section id="contact" className="py-24 relative overflow-hidden bg-slate-50/70 border-t border-slate-200/70">
+    <section id="contact" className="py-24 relative overflow-hidden bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Editorial Header */}
         <motion.div
@@ -145,7 +145,7 @@ export function Contact() {
           className="max-w-2xl mb-14"
         >
           <div className="text-xs font-mono uppercase tracking-widest text-blue-600 mb-3">
-            09 / Contact
+            08 / Contact
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight mb-3">
             Have a project <span className="gradient-text-accent">in mind?</span>
@@ -183,7 +183,12 @@ export function Contact() {
                       <MessageCircle className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-xs text-emerald-700 font-medium">WhatsApp</div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-emerald-700 font-medium">WhatsApp</span>
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-[10px] font-mono font-medium text-emerald-800">
+                          Preferred
+                        </span>
+                      </div>
                       <div className="text-sm font-semibold text-slate-900">
                         {siteConfig.developer.whatsappDisplay}
                       </div>

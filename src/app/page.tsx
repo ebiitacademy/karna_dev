@@ -7,7 +7,6 @@ import { Skills } from "@/components/Skills";
 import { Pricing } from "@/components/Pricing";
 import { WhyChooseMe } from "@/components/WhyChooseMe";
 import { WorkProcess } from "@/components/WorkProcess";
-import { Testimonials } from "@/components/Testimonials";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 
@@ -24,7 +23,6 @@ export default function Home() {
         <Pricing />
         <WhyChooseMe />
         <WorkProcess />
-        <Testimonials />
         <Contact />
       </main>
       <Footer />
